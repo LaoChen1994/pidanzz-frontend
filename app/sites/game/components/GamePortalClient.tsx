@@ -1,40 +1,103 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  BEACON_UNITS,
-  COPY,
-  GALLERY_SHOTS,
+  GAME_CATALOG,
   GAME_URLS,
-  PANDA_UNITS,
-  type BeaconUnitId,
+  VIDEOS,
+  type GenreFilter,
   type Lang,
-  type PandaUnitId,
   type Realm,
 } from './game-data';
+
+const HUB_COPY = {
+  zh: {
+    brandSub: '皮蛋游戏厅 · 免费高燃网页游戏',
+    navGames: '按类型选游戏',
+    navTrailers: '实机宣传片',
+    navPanda: '竹林无双专题',
+    navBeacon: '最后信标专题',
+    navLive: '免费免下载 · 点开直接玩',
+    heroKicker: 'PIDANZZ GAME HALL // 免费高燃动作肉鸽合集',
+    heroTitle1: '点开即开爽',
+    heroTitle2: '不用下载、没有弹窗的精品肉鸽游戏厅',
+    heroLead:
+      '想 5 分钟爽砍十波妖潮，还是想白天造塔、夜晚开着重甲机甲轰天基大炮？挑一款喜欢的类型，点一下 3 秒直达战场！',
+    filterAll: '🔥 全部热游 (2)',
+    filterAction: '⚔️ 国风割草肉鸽',
+    filterMecha: '🤖 3D 机甲塔防',
+    trailerKicker: 'GAMEPLAY TRAILERS // 实机演示先看爽不爽',
+    trailerTitle: '精彩实机宣传片 · 先睹为快',
+    trailerPandaTitle: '《竹林无双》实机混剪宣传片',
+    trailerPandaDesc: '三大熊猫侠客轮番割草、神兵觉醒与第 10 波腐竹巨灵 Boss 决战实拍',
+    trailerBeaconTitle: '《最后信标：地球余烬》3D 实机宣传片',
+    trailerBeaconDesc: '曙光前哨基建、360° 机甲换装、天基恒星裂解炮秒杀领主高燃镜头',
+    openSpecial: '看教学与通关攻略 →',
+    perksKicker: 'PLAYER FIRST // 专为摸鱼与爽刷党打造',
+    perksTitle: '为什么玩家点开就不想关掉？',
+    perks: [
+      { icon: '🎁', title: '100% 免费零套路', desc: '没有强制广告弹窗，不逼氪不卖数值，打开就能体验全部侠客、机甲与神装。' },
+      { icon: '⚡', title: '免安装 3 秒开局', desc: '不用等几十 G 客户端下载，电脑浏览器与手机横屏都能秒进战场，随时爽玩 5–10 分钟。' },
+      { icon: '🔥', title: '百种流派越玩越上头', desc: '宝物叠层、传说神兵觉醒、机甲四件套共鸣、每日高难试炼，每一局都是全新套路！' },
+      { icon: '🏆', title: '自动保存战绩与勋章', desc: '最高通关波次、击破纪录、解锁的战地勋章与配装预设都会自动留存，随时刷破个人极限。' },
+    ],
+    ctaTitle: '准备好了吗？现在就挑一个世界开刷！',
+    ctaDesc: '不知道先玩哪款？想轻松解压选《竹林无双》，想造塔放天基大炮选《最后信标》。',
+    footerCopy: '皮蛋游戏厅 · game.pidanzz.com · 愿你每一局都爽到停不下来',
+  },
+  en: {
+    brandSub: 'PIDANZZ PLAY · FREE BROWSER ARCADE',
+    navGames: 'Browse by Genre',
+    navTrailers: 'Trailers',
+    navPanda: 'Bamboo Guardians',
+    navBeacon: 'Last Beacon',
+    navLive: 'Free · Instant Play · No Ads',
+    heroKicker: 'PIDANZZ GAME HALL // FREE ACTION ROGUELITE ARCADE',
+    heroTitle1: 'CLICK. SLASH. REPEAT.',
+    heroTitle2: 'Zero-Download Browser Roguelites Built for Pure Fun',
+    heroLead:
+      'Mow down corrupted hordes in a misty bamboo valley, or build Dyson turret rings and fire orbital star-lances in 3D. Pick your genre and drop in within 3 seconds!',
+    filterAll: '🔥 All Games (2)',
+    filterAction: '⚔️ Wuxia Horde Slasher',
+    filterMecha: '🤖 3D Mecha Tower Defense',
+    trailerKicker: 'GAMEPLAY TRAILERS // SEE THE ACTION FIRST',
+    trailerTitle: 'Official Gameplay Reels',
+    trailerPandaTitle: 'Bamboo Guardians — Gameplay Trailer',
+    trailerPandaDesc: 'Three panda heroes, divine weapon evolutions, and the Wave 10 Blighted Guardian fight',
+    trailerBeaconTitle: 'Last Beacon — 3D Action Trailer',
+    trailerBeaconDesc: 'Outpost tower blueprints, 360° mech armory, and 44m orbital beam strikes',
+    openSpecial: 'View Guides & Tips →',
+    perksKicker: 'BUILT FOR PLAYERS',
+    perksTitle: 'Why Players Keep Coming Back',
+    perks: [
+      { icon: '🎁', title: '100% Free, Zero Popups', desc: 'No paywalls, no forced ad breaks — every hero, mech, weapon, and boss is yours to master.' },
+      { icon: '⚡', title: 'Play in 3 Seconds', desc: 'Skip giant downloads and updates. Jump straight in on desktop keyboard or mobile landscape.' },
+      { icon: '🔥', title: 'Wild Build Synergies', desc: 'Stack 24 relics, awaken divine weapons, trigger 4-piece mech set bonuses, and conquer daily trials.' },
+      { icon: '🏆', title: 'Auto-Saved Records & Medals', desc: 'Your best waves, clears, loadouts, and medals stay saved right in your browser.' },
+    ],
+    ctaTitle: 'Ready to Jump In? Pick Your Battlefield!',
+    ctaDesc: 'Craving fast martial arts mowing? Try Bamboo Guardians. Love building turrets & firing orbital lasers? Deploy to Last Beacon!',
+    footerCopy: 'PIDANZZ GAME HALL · game.pidanzz.com · Play Free Anytime',
+  },
+} as const;
 
 export function GamePortalClient() {
   const [lang, setLang] = useState<Lang>('zh');
   const [realm, setRealm] = useState<Realm>('dual');
-  const [showcaseTab, setShowcaseTab] = useState<'panda' | 'beacon'>('panda');
-  const [activePandaId, setActivePandaId] = useState<PandaUnitId>('shanlan');
-  const [activeBeaconId, setActiveBeaconId] = useState<BeaconUnitId>('solaris');
+  const [genre, setGenre] = useState<GenreFilter>('all');
   const [audioEnabled, setAudioEnabled] = useState(false);
-  const [galleryIdx, setGalleryIdx] = useState(0);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const realmRef = useRef<Realm>(realm);
   realmRef.current = realm;
 
-  const t = COPY[lang];
-  const pandaUnit = PANDA_UNITS.find((u) => u.id === activePandaId) ?? PANDA_UNITS[0];
-  const beaconUnit = BEACON_UNITS.find((u) => u.id === activeBeaconId) ?? BEACON_UNITS[0];
-  const activeShot = GALLERY_SHOTS[galleryIdx] ?? GALLERY_SHOTS[0];
+  const t = HUB_COPY[lang];
+  const visibleGames =
+    genre === 'all' ? GAME_CATALOG : GAME_CATALOG.filter((g) => g.genre === genre);
 
-  // Hydrate persisted language
   useEffect(() => {
     const saved = window.localStorage.getItem('pidanzz-portal-lang');
     if (saved === 'en' || saved === 'zh') setLang(saved);
@@ -69,7 +132,7 @@ export function GamePortalClient() {
     [audioEnabled],
   );
 
-  // Dual-realm interactive particle canvas (pauses via content-visibility & tab visibility)
+  // Dual-realm interactive background particle canvas
   useEffect(() => {
     const canvas = canvasRef.current;
     const stage = stageRef.current;
@@ -82,17 +145,16 @@ export function GamePortalClient() {
     let h = 0;
     let rafId = 0;
     let running = true;
-
-    const particles = Array.from({ length: 54 }, (_, i) => ({
+    const particles = Array.from({ length: 48 }, (_, i) => ({
       x: Math.random(),
       y: Math.random(),
       vx: (Math.random() - 0.5) * 0.00018,
-      vy: -0.00012 - Math.random() * 0.00028,
-      size: 2 + Math.random() * 4.2,
+      vy: -0.00012 - Math.random() * 0.00026,
+      size: 2 + Math.random() * 4,
       angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.025,
+      spin: (Math.random() - 0.5) * 0.024,
       kind: i % 2 === 0 ? 'leaf' : 'ember',
-      alpha: 0.25 + Math.random() * 0.55,
+      alpha: 0.25 + Math.random() * 0.52,
     }));
 
     const resize = () => {
@@ -106,151 +168,66 @@ export function GamePortalClient() {
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
-    const drawFrame = () => {
+    const draw = () => {
       if (!running) return;
       ctx.clearRect(0, 0, w, h);
-      const curRealm = realmRef.current;
-
+      const cur = realmRef.current;
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
         p.angle += p.spin;
-        if (p.y < -0.04) {
-          p.y = 1.04;
-          p.x = Math.random();
-        }
+        if (p.y < -0.04) { p.y = 1.04; p.x = Math.random(); }
         if (p.x < -0.04) p.x = 1.04;
         if (p.x > 1.04) p.x = -0.04;
-
-        const px = p.x * w;
-        const py = p.y * h;
-        const useJade = curRealm === 'panda' || (curRealm === 'dual' && p.x < 0.5);
-
+        const useJade = cur === 'panda' || (cur === 'dual' && p.x < 0.5);
         ctx.save();
-        ctx.translate(px, py);
+        ctx.translate(p.x * w, p.y * h);
         ctx.rotate(p.angle);
         if (useJade && p.kind === 'leaf') {
-          ctx.fillStyle = `rgba(134, 239, 172, ${p.alpha * 0.65})`;
+          ctx.fillStyle = `rgba(134, 239, 172, ${p.alpha * 0.62})`;
           ctx.beginPath();
-          ctx.ellipse(0, 0, p.size * 2.1, p.size * 0.62, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, p.size * 2, p.size * 0.6, 0, 0, Math.PI * 2);
           ctx.fill();
         } else if (useJade) {
-          ctx.fillStyle = `rgba(253, 224, 141, ${p.alpha * 0.7})`;
+          ctx.fillStyle = `rgba(253, 224, 141, ${p.alpha * 0.68})`;
           ctx.beginPath();
           ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
           ctx.fill();
         } else if (p.kind === 'ember') {
-          ctx.fillStyle = `rgba(251, 146, 60, ${p.alpha * 0.78})`;
+          ctx.fillStyle = `rgba(251, 146, 60, ${p.alpha * 0.74})`;
           ctx.beginPath();
-          ctx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2);
+          ctx.arc(0, 0, p.size * 0.62, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          ctx.strokeStyle = `rgba(125, 211, 252, ${p.alpha * 0.6})`;
+          ctx.strokeStyle = `rgba(125, 211, 252, ${p.alpha * 0.56})`;
           ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.moveTo(-p.size, 0);
-          ctx.lineTo(p.size, 0);
-          ctx.moveTo(0, -p.size);
-          ctx.lineTo(0, p.size);
+          ctx.moveTo(-p.size, 0); ctx.lineTo(p.size, 0);
+          ctx.moveTo(0, -p.size); ctx.lineTo(0, p.size);
           ctx.stroke();
         }
         ctx.restore();
       }
-      rafId = requestAnimationFrame(drawFrame);
+      rafId = requestAnimationFrame(draw);
     };
 
-    const start = () => {
-      if (running) return;
-      running = true;
-      rafId = requestAnimationFrame(drawFrame);
-    };
-    const stop = () => {
-      running = false;
-      cancelAnimationFrame(rafId);
-    };
-
-    const onVisibility = () => (document.hidden ? stop() : start());
-    const onContentVisibility = (e: Event) => {
-      if ((e as Event & { skipped?: boolean }).skipped) stop();
-      else start();
-    };
-
-    document.addEventListener('visibilitychange', onVisibility);
-    stage?.addEventListener('contentvisibilityautostatechange', onContentVisibility);
-    rafId = requestAnimationFrame(drawFrame);
+    const start = () => { if (!running) { running = true; rafId = requestAnimationFrame(draw); } };
+    const stop = () => { running = false; cancelAnimationFrame(rafId); };
+    const onVis = () => (document.hidden ? stop() : start());
+    const onCV = (e: Event) => ((e as Event & { skipped?: boolean }).skipped ? stop() : start());
+    document.addEventListener('visibilitychange', onVis);
+    stage?.addEventListener('contentvisibilityautostatechange', onCV);
+    rafId = requestAnimationFrame(draw);
 
     return () => {
       stop();
       window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', onVisibility);
-      stage?.removeEventListener('contentvisibilityautostatechange', onContentVisibility);
+      document.removeEventListener('visibilitychange', onVis);
+      stage?.removeEventListener('contentvisibilityautostatechange', onCV);
     };
   }, []);
 
-  // Cinema dialog close helper with Safari/Firefox exit transition fallback
-  const closeDialogSmoothly = useCallback(async () => {
-    const dialog = dialogRef.current;
-    if (!dialog?.open) return;
-    const supportsOverlay =
-      typeof window !== 'undefined' &&
-      Boolean(window.CSS?.supports?.('overlay', 'auto')) &&
-      Boolean(window.CSS?.supports?.('transition-behavior', 'allow-discrete'));
-    if (!supportsOverlay) {
-      dialog.setAttribute('data-closing', '');
-      const anims = dialog.getAnimations({ subtree: true });
-      if (anims.length > 0) {
-        await Promise.race([
-          Promise.allSettled(anims.map((a) => a.finished)),
-          new Promise((r) => setTimeout(r, 320)),
-        ]);
-      }
-      if (!dialog.hasAttribute('data-closing')) return;
-      dialog.removeAttribute('data-closing');
-    }
-    dialog.close();
-  }, []);
-
-  const openGallery = (shotId: string) => {
-    const idx = GALLERY_SHOTS.findIndex((s) => s.id === shotId);
-    setGalleryIdx(idx >= 0 ? idx : 0);
-    playTone(783.99, 0.09, 'sine', 0.04);
-    dialogRef.current?.showModal();
-  };
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const onCancel = (e: Event) => {
-      e.preventDefault();
-      void closeDialogSmoothly();
-    };
-    const onBackdropClick = (event: MouseEvent) => {
-      if ('closedBy' in HTMLDialogElement.prototype) return;
-      if (event.target !== dialog) return;
-      const rect = dialog.getBoundingClientRect();
-      const inside =
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width;
-      if (!inside) void closeDialogSmoothly();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (!dialog.open) return;
-      if (e.key === 'ArrowLeft') setGalleryIdx((i) => (i - 1 + GALLERY_SHOTS.length) % GALLERY_SHOTS.length);
-      if (e.key === 'ArrowRight') setGalleryIdx((i) => (i + 1) % GALLERY_SHOTS.length);
-    };
-    dialog.addEventListener('cancel', onCancel);
-    dialog.addEventListener('click', onBackdropClick);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      dialog.removeEventListener('cancel', onCancel);
-      dialog.removeEventListener('click', onBackdropClick);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [closeDialogSmoothly]);
-
-  const handleCardPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+  const handleCardMove = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const el = e.currentTarget;
@@ -259,12 +236,7 @@ export function GamePortalClient() {
     const y = (e.clientY - r.top) / r.height;
     el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
     el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
-    el.style.transform = `rotateX(${((0.5 - y) * 5.5).toFixed(2)}deg) rotateY(${((x - 0.5) * 6.5).toFixed(2)}deg) translateY(-4px)`;
-  };
-
-  const handleCardLeave = (e: React.MouseEvent<HTMLElement>) => {
-    setRealm('dual');
-    e.currentTarget.style.transform = '';
+    el.style.transform = `rotateX(${((0.5 - y) * 5).toFixed(2)}deg) rotateY(${((x - 0.5) * 6).toFixed(2)}deg) translateY(-4px)`;
   };
 
   const switchLang = (next: Lang) => {
@@ -275,7 +247,6 @@ export function GamePortalClient() {
 
   return (
     <div className="game-site-root" data-realm={realm} data-lang={lang}>
-      {/* Live Dual-Realm Atmospheric Canvas */}
       <div ref={stageRef} className="realm-stage" aria-hidden="true">
         <canvas ref={canvasRef} className="realm-canvas" />
         <div className="realm-glow realm-glow-jade" />
@@ -284,10 +255,9 @@ export function GamePortalClient() {
         <div className="realm-vignette" />
       </div>
 
-      {/* Floating Navigation */}
       <header className="site-nav">
         <div className="nav-inner">
-          <a href="#top" className="brand" aria-label="皮蛋工坊首页">
+          <a href="#top" className="brand" aria-label="皮蛋游戏厅首页">
             <span className="brand-emblem" aria-hidden="true">
               <svg viewBox="0 0 40 40">
                 <polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" />
@@ -295,15 +265,16 @@ export function GamePortalClient() {
               </svg>
             </span>
             <span className="brand-text">
-              <strong>PIDANZZ</strong>
+              <strong>PIDANZZ PLAY</strong>
               <small>{t.brandSub}</small>
             </span>
           </a>
 
           <nav className="nav-links" aria-label="主导航">
-            <a href="#flagships">{t.navFlagships}</a>
-            <a href="#showcase">{t.navShowcase}</a>
-            <a href="#craft">{t.navCraft}</a>
+            <a href="#games">{t.navGames}</a>
+            <a href="#trailers">{t.navTrailers}</a>
+            <Link href={GAME_URLS.pandaPage}>{t.navPanda}</Link>
+            <Link href={GAME_URLS.beaconPage}>{t.navBeacon}</Link>
           </nav>
 
           <div className="nav-controls">
@@ -315,13 +286,13 @@ export function GamePortalClient() {
               type="button"
               className="icon-btn"
               aria-pressed={audioEnabled}
-              aria-label="切换氛围音效"
+              aria-label="切换氛围微音效"
               onClick={() => {
                 const next = !audioEnabled;
                 setAudioEnabled(next);
                 if (next) {
-                  playTone(523.25, 0.12, 'sine', 0.06, true);
-                  setTimeout(() => playTone(659.25, 0.14, 'sine', 0.05, true), 80);
+                  playTone(523.25, 0.11, 'sine', 0.06, true);
+                  setTimeout(() => playTone(659.25, 0.13, 'sine', 0.05, true), 80);
                 }
               }}
             >
@@ -348,8 +319,8 @@ export function GamePortalClient() {
       </header>
 
       <main id="top">
-        {/* HERO: DUAL-REALM CINEMATIC LAUNCHPAD */}
-        <section id="flagships" className="hero">
+        {/* HERO + GAME GENRE SELECTOR */}
+        <section id="games" className="hero">
           <div className="hero-intro">
             <p className="hero-kicker">{t.heroKicker}</p>
             <h1 className="hero-title">
@@ -359,361 +330,221 @@ export function GamePortalClient() {
             <p className="hero-lead">{t.heroLead}</p>
           </div>
 
-          <div className="portal-grid">
-            {/* FLAGSHIP 1: BAMBOO GUARDIANS */}
-            <article
-              className="portal-card portal-panda"
-              onMouseEnter={() => {
-                setRealm('panda');
-                playTone(440, 0.07, 'sine', 0.03);
-              }}
-              onMouseLeave={handleCardLeave}
-              onPointerMove={handleCardPointerMove}
-            >
-              <div className="card-spotlight" aria-hidden="true" />
-              <div className="card-media">
-                <img
-                  src="/sites/game/panda-bg.webp"
-                  alt="竹林无双灵竹谷水墨竹林场景"
-                  className="card-bg"
-                  fetchPriority="high"
-                  width={1280}
-                  height={720}
-                />
-                <div className="card-media-grad" />
-                <img
-                  src="/sites/game/panda-shanlan.webp"
-                  alt="熊猫侠客山岚手持青竹杖"
-                  className="card-hero-cutout"
-                  fetchPriority="high"
-                  width={256}
-                  height={256}
-                />
-                <div className="card-top-badges">
-                  <span className="realm-badge badge-jade">{t.pandaBadge}</span>
-                  <span className="version-chip">v0.2.4 · Phaser 4</span>
-                </div>
-              </div>
-
-              <div className="card-body">
-                <div className="card-heading">
-                  <span className="card-seal" aria-hidden="true">
-                    竹
-                  </span>
-                  <div>
-                    <h2>{t.pandaName}</h2>
-                    <p className="card-en">BAMBOO GUARDIANS // SPIRIT GROVE TRIALS</p>
-                  </div>
-                </div>
-                <p className="card-desc">{t.pandaDesc}</p>
-                <ul className="card-metrics">
-                  <li><strong>3</strong><span>{t.pandaM1}</span></li>
-                  <li><strong>24</strong><span>{t.pandaM2}</span></li>
-                  <li><strong>10</strong><span>{t.pandaM3}</span></li>
-                  <li><strong>78/78</strong><span>{t.pandaM4}</span></li>
-                </ul>
-                <div className="card-actions">
-                  <a href={GAME_URLS.panda} className="btn-launch btn-jade">
-                    <span>{t.pandaPlay}</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                  </a>
-                  <button type="button" className="btn-ghost" onClick={() => openGallery('panda-0')}>
-                    {t.btnGallery}
-                  </button>
-                </div>
-              </div>
-            </article>
-
-            {/* FLAGSHIP 2: LAST BEACON */}
-            <article
-              className="portal-card portal-beacon"
-              onMouseEnter={() => {
-                setRealm('beacon');
-                playTone(392, 0.07, 'sine', 0.03);
-              }}
-              onMouseLeave={handleCardLeave}
-              onPointerMove={handleCardPointerMove}
-            >
-              <div className="card-spotlight" aria-hidden="true" />
-              <div className="card-media">
-                <img
-                  src="/sites/game/beacon-shot-cinema.webp"
-                  alt="最后信标地球余烬 3D 方舟信标、戴森光环与天基光柱"
-                  className="card-bg card-bg-beacon"
-                  fetchPriority="high"
-                  width={1200}
-                  height={750}
-                />
-                <div className="card-media-grad card-media-grad-beacon" />
-                <div className="card-top-badges">
-                  <span className="realm-badge badge-solar">{t.beaconBadge}</span>
-                  <span className="version-chip">V11.0 · Three.js PBR</span>
-                </div>
-              </div>
-
-              <div className="card-body">
-                <div className="card-heading">
-                  <span className="card-seal card-seal-solar" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                      <path d="M12 2L4 7v10l8 5 8-5V7l-8-5zm0 5l4 2.5v5L12 17l-4-2.5v-5L12 7z" />
-                    </svg>
-                  </span>
-                  <div>
-                    <h2>{t.beaconName}</h2>
-                    <p className="card-en">LAST BEACON // ASHES OF TERRA</p>
-                  </div>
-                </div>
-                <p className="card-desc">{t.beaconDesc}</p>
-                <ul className="card-metrics">
-                  <li><strong>4</strong><span>{t.beaconM1}</span></li>
-                  <li><strong>20</strong><span>{t.beaconM2}</span></li>
-                  <li><strong>8</strong><span>{t.beaconM3}</span></li>
-                  <li><strong>108/108</strong><span>{t.beaconM4}</span></li>
-                </ul>
-                <div className="card-actions">
-                  <a href={GAME_URLS.beacon} className="btn-launch btn-solar">
-                    <span>{t.beaconPlay}</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                  </a>
-                  <button type="button" className="btn-ghost" onClick={() => openGallery('beacon-0')}>
-                    {t.btnGallery}
-                  </button>
-                </div>
-              </div>
-            </article>
+          <div className="genre-bar" role="tablist" aria-label="游戏类型筛选">
+            {(
+              [
+                ['all', t.filterAll, 'dual'],
+                ['action-roguelite', t.filterAction, 'panda'],
+                ['mecha-td', t.filterMecha, 'beacon'],
+              ] as const
+            ).map(([key, label, targetRealm]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={genre === key}
+                className={`genre-pill${genre === key ? ' active' : ''}`}
+                onClick={() => {
+                  setGenre(key);
+                  setRealm(targetRealm);
+                  playTone(523.25, 0.07, 'triangle', 0.04);
+                }}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
-          <div className="scroll-cue" aria-hidden="true">
-            <span>{t.scrollCue}</span>
-            <i className="scroll-line" />
+          <div
+            className="portal-grid"
+            style={visibleGames.length === 1 ? { gridTemplateColumns: 'minmax(0, 760px)', justifyContent: 'center' } : undefined}
+          >
+            {visibleGames.map((game) => {
+              const copy = game[lang];
+              const isPanda = game.id === 'panda';
+              return (
+                <article
+                  key={game.id}
+                  className={`portal-card ${isPanda ? 'portal-panda' : 'portal-beacon'}`}
+                  onMouseEnter={() => {
+                    setRealm(game.id);
+                    playTone(isPanda ? 440 : 392, 0.07, 'sine', 0.03);
+                  }}
+                  onMouseLeave={(e) => {
+                    setRealm('dual');
+                    e.currentTarget.style.transform = '';
+                  }}
+                  onPointerMove={handleCardMove}
+                >
+                  <div className="card-spotlight" aria-hidden="true" />
+                  <div className="card-media">
+                    <img
+                      src={game.coverImg}
+                      alt={copy.name}
+                      className={`card-bg${isPanda ? '' : ' card-bg-beacon'}`}
+                      fetchPriority="high"
+                      width={1280}
+                      height={720}
+                    />
+                    <div className={`card-media-grad${isPanda ? '' : ' card-media-grad-beacon'}`} />
+                    {game.cutoutImg && (
+                      <img
+                        src={game.cutoutImg}
+                        alt={copy.name}
+                        className="card-hero-cutout"
+                        fetchPriority="high"
+                        width={256}
+                        height={256}
+                      />
+                    )}
+                    <div className="card-top-badges">
+                      <span className={`realm-badge ${isPanda ? 'badge-jade' : 'badge-solar'}`}>
+                        {copy.genreLabel}
+                      </span>
+                      <span className="hot-chip">{copy.hotTag}</span>
+                    </div>
+                  </div>
+
+                  <div className="card-body">
+                    <div className="card-heading">
+                      {isPanda ? (
+                        <span className="card-seal" aria-hidden="true">竹</span>
+                      ) : (
+                        <span className="card-seal card-seal-solar" aria-hidden="true">
+                          <svg viewBox="0 0 24 24">
+                            <path d="M12 2L4 7v10l8 5 8-5V7l-8-5zm0 5l4 2.5v5L12 17l-4-2.5v-5L12 7z" />
+                          </svg>
+                        </span>
+                      )}
+                      <div>
+                        <h2>{copy.name}</h2>
+                        <p className="card-en" style={{ fontFamily: 'var(--font-ui)', letterSpacing: '0.02em', color: isPanda ? '#a7f3d0' : '#fde68a' }}>
+                          {copy.sub}
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="card-desc">{copy.hook}</p>
+
+                    <div className="card-pills">
+                      {copy.pills.map((pill) => (
+                        <span key={pill}>{pill}</span>
+                      ))}
+                    </div>
+
+                    <ul className="card-metrics">
+                      {copy.metrics.map(([val, label]) => (
+                        <li key={label}>
+                          <strong>{val}</strong>
+                          <span>{label}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="card-actions">
+                      <a href={game.playUrl} className={`btn-launch ${isPanda ? 'btn-jade' : 'btn-solar'}`}>
+                        <span>{copy.playCta}</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                      </a>
+                      <Link href={game.detailUrl} className="btn-ghost" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                        {copy.detailCta}
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
 
-        {/* INTERACTIVE DUAL-UNIVERSE SHOWCASE */}
-        <section id="showcase" className="section">
+        {/* PLAYABLE GAMEPLAY TRAILER THEATER */}
+        <section id="trailers" className="section">
           <div className="section-head">
-            <p className="section-kicker">{t.showcaseKicker}</p>
-            <h2>{t.showcaseTitle}</h2>
-            <div className="realm-tabs" role="tablist" aria-label="游戏宇宙切换">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={showcaseTab === 'panda'}
-                className="tab-panda"
-                onClick={() => {
-                  setShowcaseTab('panda');
-                  setRealm('panda');
-                  playTone(523.25, 0.09, 'triangle', 0.045);
-                }}
-              >
-                <span className="tab-dot" />
-                <span>{t.tabPanda}</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={showcaseTab === 'beacon'}
-                className="tab-beacon"
-                onClick={() => {
-                  setShowcaseTab('beacon');
-                  setRealm('beacon');
-                  playTone(466.16, 0.09, 'triangle', 0.045);
-                }}
-              >
-                <span className="tab-dot" />
-                <span>{t.tabBeacon}</span>
-              </button>
-            </div>
+            <p className="section-kicker">{t.trailerKicker}</p>
+            <h2>{t.trailerTitle}</h2>
           </div>
 
-          {showcaseTab === 'panda' ? (
-            <div role="tabpanel">
-              <div className="roster-stage roster-panda">
-                <div className="roster-visual">
-                  <div className="calligraphy-ring" aria-hidden="true" />
-                  <img src={pandaUnit.img} alt={pandaUnit[lang].name} loading="lazy" width={256} height={256} />
-                  <span className="roster-role-pill">{pandaUnit[lang].role}</span>
-                </div>
-                <div className="roster-info">
-                  <div className="roster-selector" role="group" aria-label="选择熊猫侠客">
-                    {PANDA_UNITS.map((u) => (
-                      <button
-                        key={u.id}
-                        type="button"
-                        className={`unit-btn${u.id === activePandaId ? ' active' : ''}`}
-                        onClick={() => {
-                          setActivePandaId(u.id);
-                          playTone(659.25, 0.08, 'sine', 0.04);
-                        }}
-                      >
-                        <strong>{u.labelZh}</strong>
-                        <small>{lang === 'en' ? u.shortEn : u.shortZh}</small>
-                      </button>
-                    ))}
-                  </div>
-                  <h3>{pandaUnit[lang].name}</h3>
-                  <p className="roster-motto">{pandaUnit[lang].motto}</p>
-                  <p className="roster-desc">{pandaUnit[lang].desc}</p>
-                  <div className="stat-meters">
-                    {[
-                      [t.statSurvive, pandaUnit.stats[0]],
-                      [t.statDamage, pandaUnit.stats[1]],
-                      [t.statMobility, pandaUnit.stats[2]],
-                    ].map(([label, val]) => (
-                      <div key={String(label)} className="meter-row">
-                        <span>{label}</span>
-                        <i><b style={{ width: `${val}%` }} /></i>
-                        <em>{val}</em>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="roster-footer">
-                    <div className="evolve-chip">
-                      <small>{t.evolveLabel}</small>
-                      <strong>{pandaUnit[lang].evolve}</strong>
-                    </div>
-                    <a href={GAME_URLS.panda} className="btn-inline btn-jade-outline">
-                      {t.enterPanda}
-                    </a>
-                  </div>
-                </div>
+          <div className="trailer-grid">
+            <article className="trailer-card">
+              <div className="trailer-video-wrap">
+                <video
+                  controls
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  poster={VIDEOS.panda.poster}
+                >
+                  <source src={VIDEOS.panda.src} type="video/mp4" />
+                </video>
               </div>
+              <div className="trailer-meta">
+                <div>
+                  <h3>{t.trailerPandaTitle}</h3>
+                  <p>{t.trailerPandaDesc}</p>
+                </div>
+                <Link href={GAME_URLS.pandaPage} className="btn-inline btn-jade-outline">
+                  {t.openSpecial}
+                </Link>
+              </div>
+            </article>
 
-              <div className="gallery-grid">
-                {GALLERY_SHOTS.filter((s) => s.game === 'panda').map((shot) => (
-                  <button key={shot.id} type="button" className="shot-card" onClick={() => openGallery(shot.id)}>
-                    <img src={shot.img} alt={lang === 'en' ? shot.titleEn : shot.titleZh} loading="lazy" width={shot.width} height={shot.height} />
-                    <span className="shot-cap">
-                      <strong>{lang === 'en' ? shot.titleEn : shot.titleZh}</strong>
-                      <small>{lang === 'en' ? shot.descEn : shot.descZh}</small>
-                    </span>
-                  </button>
-                ))}
+            <article className="trailer-card">
+              <div className="trailer-video-wrap">
+                <video
+                  controls
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  poster={VIDEOS.beacon.poster}
+                >
+                  <source src={VIDEOS.beacon.src} type="video/mp4" />
+                </video>
               </div>
-            </div>
-          ) : (
-            <div role="tabpanel">
-              <div className="roster-stage roster-beacon">
-                <div className="roster-visual roster-visual-beacon">
-                  <div className="orbital-ring" aria-hidden="true" />
-                  <img src={beaconUnit.img} alt={beaconUnit[lang].name} loading="lazy" width={1200} height={750} />
-                  <span className="roster-role-pill pill-solar">{beaconUnit[lang].role}</span>
+              <div className="trailer-meta">
+                <div>
+                  <h3>{t.trailerBeaconTitle}</h3>
+                  <p>{t.trailerBeaconDesc}</p>
                 </div>
-                <div className="roster-info">
-                  <div className="roster-selector" role="group" aria-label="选择出战机甲">
-                    {BEACON_UNITS.map((u) => (
-                      <button
-                        key={u.id}
-                        type="button"
-                        className={`unit-btn${u.id === activeBeaconId ? ' active' : ''}`}
-                        onClick={() => {
-                          setActiveBeaconId(u.id);
-                          playTone(349.23, 0.08, 'sawtooth', 0.028);
-                        }}
-                      >
-                        <strong>{u.labelZh}</strong>
-                        <small>{u.code}</small>
-                      </button>
-                    ))}
-                  </div>
-                  <h3>{beaconUnit[lang].name}</h3>
-                  <p className="roster-motto">{beaconUnit[lang].motto}</p>
-                  <p className="roster-desc">{beaconUnit[lang].desc}</p>
-                  <div className="stat-meters stat-meters-solar">
-                    {[
-                      [t.statArmor, beaconUnit.stats[0]],
-                      [t.statFirepower, beaconUnit.stats[1]],
-                      [t.statGrid, beaconUnit.stats[2]],
-                    ].map(([label, val]) => (
-                      <div key={String(label)} className="meter-row">
-                        <span>{label}</span>
-                        <i><b style={{ width: `${val}%` }} /></i>
-                        <em>{val}</em>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="roster-footer">
-                    <div className="evolve-chip evolve-chip-solar">
-                      <small>{t.kitLabel}</small>
-                      <strong>{beaconUnit[lang].kit}</strong>
-                    </div>
-                    <a href={GAME_URLS.beacon} className="btn-inline btn-solar-outline">
-                      {t.enterBeacon}
-                    </a>
-                  </div>
-                </div>
+                <Link href={GAME_URLS.beaconPage} className="btn-inline btn-solar-outline">
+                  {t.openSpecial}
+                </Link>
               </div>
-
-              <div className="gallery-grid">
-                {GALLERY_SHOTS.filter((s) => s.game === 'beacon').map((shot) => (
-                  <button key={shot.id} type="button" className="shot-card" onClick={() => openGallery(shot.id)}>
-                    <img src={shot.img} alt={lang === 'en' ? shot.titleEn : shot.titleZh} loading="lazy" width={shot.width} height={shot.height} />
-                    <span className="shot-cap">
-                      <strong>{lang === 'en' ? shot.titleEn : shot.titleZh}</strong>
-                      <small>{lang === 'en' ? shot.descEn : shot.descZh}</small>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+            </article>
+          </div>
         </section>
 
-        {/* ENGINEERING & CRAFT BENTO */}
-        <section id="craft" className="section">
+        {/* PLAYER PERKS & BOTTOM LAUNCH DOCK */}
+        <section className="section">
           <div className="section-head">
-            <p className="section-kicker">{t.craftKicker}</p>
-            <h2>{t.craftTitle}</h2>
+            <p className="section-kicker">{t.perksKicker}</p>
+            <h2>{t.perksTitle}</h2>
           </div>
 
-          <div className="bento-grid">
-            <article className="bento-card bento-wide">
-              <span className="bento-num">01</span>
-              <h3>{t.c1Title}</h3>
-              <p>{t.c1Desc}</p>
-              <div className="tech-pills">
-                <span>Next.js App Router</span>
-                <span>Phaser 4.2</span>
-                <span>Three.js PBR</span>
-                <span>Cloudflare Workers</span>
-              </div>
-            </article>
+          <div className="perks-grid">
+            {t.perks.map((perk) => (
+              <article key={perk.title} className="perk-card">
+                <span className="perk-icon" aria-hidden="true">{perk.icon}</span>
+                <h3>{perk.title}</h3>
+                <p>{perk.desc}</p>
+              </article>
+            ))}
+          </div>
 
-            <article className="bento-card">
-              <span className="bento-num">02</span>
-              <h3>{t.c2Title}</h3>
-              <p>{t.c2Desc}</p>
-            </article>
-
-            <article className="bento-card">
-              <span className="bento-num">03</span>
-              <h3>{t.c3Title}</h3>
-              <p>{t.c3Desc}</p>
-            </article>
-
-            <article className="bento-card bento-wide">
-              <span className="bento-num">04</span>
-              <h3>{t.cAudioTitle}</h3>
-              <p>{t.cAudioDesc}</p>
-              <div className="tech-pills">
-                <span>Zero-Asset SFX</span>
-                <span>Local Records</span>
-                <span>60FPS Target</span>
-                <span>Reduced Motion</span>
-              </div>
-            </article>
-
-            <article className="bento-card bento-wide bento-cta-card">
-              <div>
-                <span className="bento-num">05</span>
-                <h3>{t.c4Title}</h3>
-                <p>{t.c4Desc}</p>
-              </div>
-              <div className="bento-cta-btns">
-                <a href={GAME_URLS.panda} className="btn-launch btn-jade">{t.pandaPlayShort}</a>
-                <a href={GAME_URLS.beacon} className="btn-launch btn-solar">{t.beaconPlayShort}</a>
-              </div>
-            </article>
+          <div className="bento-card bento-wide bento-cta-card" style={{ marginTop: 22 }}>
+            <div>
+              <h3>{t.ctaTitle}</h3>
+              <p>{t.ctaDesc}</p>
+            </div>
+            <div className="bento-cta-btns">
+              <a href={GAME_URLS.pandaPlay} className="btn-launch btn-jade">
+                {lang === 'zh' ? '立即开玩 · 竹林无双' : 'Play Bamboo Guardians'}
+              </a>
+              <a href={GAME_URLS.beaconPlay} className="btn-launch btn-solar">
+                {lang === 'zh' ? '立即开玩 · 最后信标' : 'Play Last Beacon'}
+              </a>
+            </div>
           </div>
         </section>
       </main>
@@ -721,84 +552,17 @@ export function GamePortalClient() {
       <footer className="site-footer">
         <div className="footer-inner">
           <div className="footer-brand">
-            <strong>PIDANZZ ARCADE</strong>
+            <strong>PIDANZZ PLAY</strong>
             <span>{t.footerCopy}</span>
           </div>
           <div className="footer-links">
-            <a href={GAME_URLS.panda}>{t.pandaName}</a>
-            <a href={GAME_URLS.beacon}>{t.beaconName}</a>
-            <a href="https://github.com/LaoChen1994/pidanzz-frontend" target="_blank" rel="noopener noreferrer">
-              GitHub · Frontend
-            </a>
-            <a href="https://github.com/LaoChen1994/kongfu-panda" target="_blank" rel="noopener noreferrer">
-              GitHub · Panda
-            </a>
-            <a href="https://github.com/LaoChen1994/i-upgrade" target="_blank" rel="noopener noreferrer">
-              GitHub · Beacon
-            </a>
+            <Link href={GAME_URLS.pandaPage}>{lang === 'zh' ? '竹林无双专题 & 攻略' : 'Bamboo Guardians Page'}</Link>
+            <Link href={GAME_URLS.beaconPage}>{lang === 'zh' ? '最后信标专题 & 攻略' : 'Last Beacon Page'}</Link>
+            <a href={GAME_URLS.pandaPlay}>{lang === 'zh' ? '直接玩竹林无双' : 'Play Bamboo Guardians'}</a>
+            <a href={GAME_URLS.beaconPlay}>{lang === 'zh' ? '直接玩最后信标' : 'Play Last Beacon'}</a>
           </div>
         </div>
       </footer>
-
-      {/* Native Top-Layer Cinema Lightbox Dialog */}
-      <dialog
-        ref={dialogRef}
-        className="cinema-dialog"
-        aria-labelledby="lightbox-title"
-        {...({ closedby: 'any' } as Record<string, string>)}
-      >
-        <div className="dialog-shell">
-          <header className="dialog-head">
-            <div>
-              <span className="dialog-tag">{lang === 'en' ? activeShot.tagEn : activeShot.tagZh}</span>
-              <h3 id="lightbox-title">{lang === 'en' ? activeShot.titleEn : activeShot.titleZh}</h3>
-            </div>
-            <button
-              type="button"
-              className="dialog-close"
-              aria-label="关闭画廊"
-              onClick={() => void closeDialogSmoothly()}
-            >
-              ✕
-            </button>
-          </header>
-          <figure className="dialog-figure">
-            <img src={activeShot.img} alt={lang === 'en' ? activeShot.titleEn : activeShot.titleZh} />
-            <figcaption>{lang === 'en' ? activeShot.descEn : activeShot.descZh}</figcaption>
-          </figure>
-          <footer className="dialog-foot">
-            <button
-              type="button"
-              className="dialog-nav"
-              onClick={() => {
-                setGalleryIdx((i) => (i - 1 + GALLERY_SHOTS.length) % GALLERY_SHOTS.length);
-                playTone(523.25, 0.06, 'sine', 0.03);
-              }}
-            >
-              ← {t.prevShot}
-            </button>
-            <span className="dialog-counter">
-              {galleryIdx + 1} / {GALLERY_SHOTS.length}
-            </span>
-            <a
-              href={activeShot.href}
-              className={activeShot.game === 'panda' ? 'btn-inline btn-jade-outline' : 'btn-inline btn-solar-outline'}
-            >
-              {t.playThis}
-            </a>
-            <button
-              type="button"
-              className="dialog-nav"
-              onClick={() => {
-                setGalleryIdx((i) => (i + 1) % GALLERY_SHOTS.length);
-                playTone(587.33, 0.06, 'sine', 0.03);
-              }}
-            >
-              {t.nextShot} →
-            </button>
-          </footer>
-        </div>
-      </dialog>
     </div>
   );
 }

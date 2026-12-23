@@ -6,7 +6,8 @@ const HOST_TO_SITE = {
   'game.pidanzz.com': '/sites/game',
 };
 
-const BYPASS_PREFIXES = ['/_next/', '/sites/', '/favicon', '/robots.txt', '/sitemap.xml'];
+const GAME_SUBPAGE_PREFIXES = ['/bamboo-guardians', '/last-beacon'];
+const BYPASS_PREFIXES = ['/_next/', '/sites/', '/favicon', '/icon', '/robots.txt', '/sitemap.xml'];
 
 export default {
   fetch(request, env) {
@@ -14,11 +15,19 @@ export default {
     const { pathname } = url;
 
     // Pass static assets & direct site preview URLs straight to static bundle
-    if (
-      BYPASS_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
-      /\.[a-z0-9]+$/i.test(pathname)
-    ) {
+    if (BYPASS_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
       return env.ASSETS.fetch(request);
+    }
+
+    // Rewrite clean game special page URLs & their Next.js RSC payloads (/bamboo-guardians/, /bamboo-guardians/index.txt, etc.)
+    const matchedSubpage = GAME_SUBPAGE_PREFIXES.find(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    );
+    if (matchedSubpage) {
+      const target = new URL(url.toString());
+      const hasExt = /\.[a-z0-9]+$/i.test(pathname);
+      target.pathname = `/sites/game${hasExt || pathname.endsWith('/') ? pathname : `${pathname}/`}`;
+      return env.ASSETS.fetch(new Request(target, request));
     }
 
     const hostHeader = request.headers.get('x-forwarded-host') || request.headers.get('host') || url.hostname;
@@ -27,9 +36,14 @@ export default {
 
     if (siteBase) {
       const target = new URL(url.toString());
-      target.pathname = pathname === '/' || pathname === '/index.html'
-        ? `${siteBase}/`
-        : `${siteBase}${pathname.endsWith('/') ? pathname : `${pathname}/`}`;
+      const hasExt = /\.[a-z0-9]+$/i.test(pathname);
+      if (pathname === '/' || pathname === '/index.html') {
+        target.pathname = `${siteBase}/`;
+      } else if (hasExt) {
+        target.pathname = `${siteBase}${pathname}`;
+      } else {
+        target.pathname = `${siteBase}${pathname.endsWith('/') ? pathname : `${pathname}/`}`;
+      }
       return env.ASSETS.fetch(new Request(target, request));
     }
 
