@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { LiteVideoPlayer } from './LiteVideoPlayer';
 import {
   GAME_CATALOG,
   GAME_URLS,
@@ -179,98 +180,108 @@ export function GamePortalClient() {
     [audioEnabled],
   );
 
-  // Dual-realm interactive background particle canvas
+  // Dual-realm interactive background particle canvas (deferred until after first paint & skipped on narrow mobile for instant LCP!)
   useEffect(() => {
     const canvas = canvasRef.current;
     const stage = stageRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (window.innerWidth < 768) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    let w = 0;
-    let h = 0;
-    let rafId = 0;
-    let running = true;
-    const particles = Array.from({ length: 48 }, (_, i) => ({
-      x: Math.random(),
-      y: Math.random(),
-      vx: (Math.random() - 0.5) * 0.00018,
-      vy: -0.00012 - Math.random() * 0.00026,
-      size: 2 + Math.random() * 4,
-      angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.024,
-      kind: i % 2 === 0 ? 'leaf' : 'ember',
-      alpha: 0.25 + Math.random() * 0.52,
-    }));
+    let cleanupInner: (() => void) | null = null;
+    const startTimer = window.setTimeout(() => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
 
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
+      let w = 0;
+      let h = 0;
+      let rafId = 0;
+      let running = true;
+      const particles = Array.from({ length: 32 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.00018,
+        vy: -0.00012 - Math.random() * 0.00026,
+        size: 2 + Math.random() * 3.8,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.024,
+        kind: i % 2 === 0 ? 'leaf' : 'ember',
+        alpha: 0.25 + Math.random() * 0.5,
+      }));
 
-    const draw = () => {
-      if (!running) return;
-      ctx.clearRect(0, 0, w, h);
-      const cur = realmRef.current;
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.angle += p.spin;
-        if (p.y < -0.04) { p.y = 1.04; p.x = Math.random(); }
-        if (p.x < -0.04) p.x = 1.04;
-        if (p.x > 1.04) p.x = -0.04;
-        const useJade = cur === 'panda' || (cur === 'dual' && p.x < 0.5);
-        ctx.save();
-        ctx.translate(p.x * w, p.y * h);
-        ctx.rotate(p.angle);
-        if (useJade && p.kind === 'leaf') {
-          ctx.fillStyle = `rgba(134, 239, 172, ${p.alpha * 0.62})`;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.size * 2, p.size * 0.6, 0, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (useJade) {
-          ctx.fillStyle = `rgba(253, 224, 141, ${p.alpha * 0.68})`;
-          ctx.beginPath();
-          ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (p.kind === 'ember') {
-          ctx.fillStyle = `rgba(251, 146, 60, ${p.alpha * 0.74})`;
-          ctx.beginPath();
-          ctx.arc(0, 0, p.size * 0.62, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.strokeStyle = `rgba(125, 211, 252, ${p.alpha * 0.56})`;
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(-p.size, 0); ctx.lineTo(p.size, 0);
-          ctx.moveTo(0, -p.size); ctx.lineTo(0, p.size);
-          ctx.stroke();
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+
+      const draw = () => {
+        if (!running) return;
+        ctx.clearRect(0, 0, w, h);
+        const cur = realmRef.current;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.angle += p.spin;
+          if (p.y < -0.04) { p.y = 1.04; p.x = Math.random(); }
+          if (p.x < -0.04) p.x = 1.04;
+          if (p.x > 1.04) p.x = -0.04;
+          const useJade = cur === 'panda' || (cur === 'dual' && p.x < 0.5);
+          ctx.save();
+          ctx.translate(p.x * w, p.y * h);
+          ctx.rotate(p.angle);
+          if (useJade && p.kind === 'leaf') {
+            ctx.fillStyle = `rgba(134, 239, 172, ${p.alpha * 0.62})`;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.size * 2, p.size * 0.6, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (useJade) {
+            ctx.fillStyle = `rgba(253, 224, 141, ${p.alpha * 0.68})`;
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (p.kind === 'ember') {
+            ctx.fillStyle = `rgba(251, 146, 60, ${p.alpha * 0.74})`;
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.62, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = `rgba(125, 211, 252, ${p.alpha * 0.56})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(-p.size, 0); ctx.lineTo(p.size, 0);
+            ctx.moveTo(0, -p.size); ctx.lineTo(0, p.size);
+            ctx.stroke();
+          }
+          ctx.restore();
         }
-        ctx.restore();
-      }
-      rafId = requestAnimationFrame(draw);
-    };
+        rafId = requestAnimationFrame(draw);
+      };
 
-    const start = () => { if (!running) { running = true; rafId = requestAnimationFrame(draw); } };
-    const stop = () => { running = false; cancelAnimationFrame(rafId); };
-    const onVis = () => (document.hidden ? stop() : start());
-    const onCV = (e: Event) => ((e as Event & { skipped?: boolean }).skipped ? stop() : start());
-    document.addEventListener('visibilitychange', onVis);
-    stage?.addEventListener('contentvisibilityautostatechange', onCV);
-    rafId = requestAnimationFrame(draw);
+      const start = () => { if (!running) { running = true; rafId = requestAnimationFrame(draw); } };
+      const stop = () => { running = false; cancelAnimationFrame(rafId); };
+      const onVis = () => (document.hidden ? stop() : start());
+      const onCV = (e: Event) => ((e as Event & { skipped?: boolean }).skipped ? stop() : start());
+      document.addEventListener('visibilitychange', onVis);
+      stage?.addEventListener('contentvisibilityautostatechange', onCV);
+      rafId = requestAnimationFrame(draw);
+
+      cleanupInner = () => {
+        stop();
+        window.removeEventListener('resize', resize);
+        document.removeEventListener('visibilitychange', onVis);
+        stage?.removeEventListener('contentvisibilityautostatechange', onCV);
+      };
+    }, 650);
 
     return () => {
-      stop();
-      window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', onVis);
-      stage?.removeEventListener('contentvisibilityautostatechange', onCV);
+      window.clearTimeout(startTimer);
+      cleanupInner?.();
     };
   }, []);
 
@@ -637,7 +648,7 @@ export function GamePortalClient() {
           </div>
 
           <div className="guides-strip">
-            <Link href={GAME_URLS.pandaGuide} className="guide-link-card guide-link-panda">
+            <Link href={GAME_URLS.pandaGuide} prefetch={false} className="guide-link-card guide-link-panda">
               <div className="guide-link-top">
                 <span className="realm-badge badge-jade">{t.guidePandaBadge}</span>
                 <span className="guide-link-arrow" aria-hidden="true">→</span>
@@ -651,7 +662,7 @@ export function GamePortalClient() {
               <span className="guide-link-cta">{t.guidePandaCta} →</span>
             </Link>
 
-            <Link href={GAME_URLS.beaconGuide} className="guide-link-card guide-link-beacon">
+            <Link href={GAME_URLS.beaconGuide} prefetch={false} className="guide-link-card guide-link-beacon">
               <div className="guide-link-top">
                 <span className="realm-badge badge-solar">{t.guideBeaconBadge}</span>
                 <span className="guide-link-arrow" aria-hidden="true">→</span>
@@ -677,23 +688,19 @@ export function GamePortalClient() {
           <div className="trailer-grid">
             <article className="trailer-card">
               <div className="trailer-video-wrap">
-                <video
-                  controls
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
+                <LiteVideoPlayer
+                  src={VIDEOS.panda.src}
                   poster={VIDEOS.panda.poster}
-                >
-                  <source src={VIDEOS.panda.src} type="video/mp4" />
-                </video>
+                  title={t.trailerPandaTitle}
+                  badge={lang === 'zh' ? '▶ 点击播放 · 0:12 高清 2D 实机' : '▶ Watch HD 2D Reel (0:12)'}
+                />
               </div>
               <div className="trailer-meta">
                 <div>
                   <h3>{t.trailerPandaTitle}</h3>
                   <p>{t.trailerPandaDesc}</p>
                 </div>
-                <Link href={GAME_URLS.pandaPage} className="btn-inline btn-jade-outline">
+                <Link href={GAME_URLS.pandaPage} prefetch={false} className="btn-inline btn-jade-outline">
                   {t.openSpecial}
                 </Link>
               </div>
@@ -701,23 +708,19 @@ export function GamePortalClient() {
 
             <article className="trailer-card">
               <div className="trailer-video-wrap">
-                <video
-                  controls
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
+                <LiteVideoPlayer
+                  src={VIDEOS.beacon.src}
                   poster={VIDEOS.beacon.poster}
-                >
-                  <source src={VIDEOS.beacon.src} type="video/mp4" />
-                </video>
+                  title={t.trailerBeaconTitle}
+                  badge={lang === 'zh' ? '▶ 点击播放 · 3D 机甲天基光柱实机' : '▶ Watch 3D Mecha Reel'}
+                />
               </div>
               <div className="trailer-meta">
                 <div>
                   <h3>{t.trailerBeaconTitle}</h3>
                   <p>{t.trailerBeaconDesc}</p>
                 </div>
-                <Link href={GAME_URLS.beaconPage} className="btn-inline btn-solar-outline">
+                <Link href={GAME_URLS.beaconPage} prefetch={false} className="btn-inline btn-solar-outline">
                   {t.openSpecial}
                 </Link>
               </div>

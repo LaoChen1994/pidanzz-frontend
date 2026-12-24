@@ -1503,3 +1503,76 @@
   .game-site-root .guide-toc ol { grid-template-columns: 1fr; }
   .game-site-root .site-nav .btn-launch { white-space: nowrap; font-size: 13px !important; padding: 6px 12px !important; }
 }
+
+/* Zero-Byte Click-to-Play Lite Video Facade (Eliminates MB of MP4 on First Load!) */
+.game-site-root .lite-video-facade {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  background: #07120d;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: center;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.game-site-root .lite-video-facade:active {
+  transform: scale(0.985);
+}
+.game-site-root .lite-video-facade img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 280ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .game-site-root .lite-video-facade:hover img {
+    transform: scale(1.03);
+  }
+  .game-site-root .lite-video-facade:hover .lite-video-play {
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow: 0 0 0 1px rgba(255, 240, 190, 0.7), 0 16px 38px rgba(0, 0, 0, 0.55);
+  }
+}
+.game-site-root .lite-video-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(5, 12, 10, 0.14), rgba(5, 12, 10, 0.54));
+}
+.game-site-root .lite-video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 24, 18, 0.78);
+  box-shadow: 0 0 0 1px rgba(255, 232, 166, 0.52), 0 12px 30px rgba(0, 0, 0, 0.48);
+  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+.game-site-root .lite-video-play svg {
+  width: 28px;
+  height: 28px;
+  fill: #fff6da;
+  margin-left: 3px;
+}
+.game-site-root .lite-video-label {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(8, 20, 15, 0.86);
+  box-shadow: 0 0 0 1px rgba(255, 232, 166, 0.36);
+  color: #f6edd4;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
