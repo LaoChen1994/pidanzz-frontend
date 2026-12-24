@@ -5,10 +5,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ALL_GALLERY_SHOTS,
   BEACON_BUILD_GUIDES,
+  BEACON_FAQS,
   BEACON_TUTORIAL_STEPS,
   BEACON_UNITS,
   GAME_URLS,
   PANDA_BUILD_GUIDES,
+  PANDA_FAQS,
   PANDA_TUTORIAL_STEPS,
   PANDA_UNITS,
   VIDEOS,
@@ -27,11 +29,21 @@ export function GameDetailClient({ game }: Props) {
   const [activePandaId, setActivePandaId] = useState<PandaUnitId>('shanlan');
   const [activeBeaconId, setActiveBeaconId] = useState<BeaconUnitId>('solaris');
   const [galleryIdx, setGalleryIdx] = useState(0);
+  const [shareToast, setShareToast] = useState<{ msg: string; closing: boolean } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const toastHideTimerRef = useRef<number | null>(null);
+  const toastClearTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const saved = window.localStorage.getItem('pidanzz-portal-lang');
     if (saved === 'en' || saved === 'zh') setLang(saved);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastHideTimerRef.current !== null) window.clearTimeout(toastHideTimerRef.current);
+      if (toastClearTimerRef.current !== null) window.clearTimeout(toastClearTimerRef.current);
+    };
   }, []);
 
   const shots = ALL_GALLERY_SHOTS.filter((s) => s.game === game);
@@ -40,8 +52,62 @@ export function GameDetailClient({ game }: Props) {
   const beaconUnit = BEACON_UNITS.find((u) => u.id === activeBeaconId) ?? BEACON_UNITS[0];
   const tutorials = isPanda ? PANDA_TUTORIAL_STEPS : BEACON_TUTORIAL_STEPS;
   const guides = isPanda ? PANDA_BUILD_GUIDES : BEACON_BUILD_GUIDES;
+  const faqs = isPanda ? PANDA_FAQS : BEACON_FAQS;
   const playUrl = isPanda ? GAME_URLS.pandaPlay : GAME_URLS.beaconPlay;
+  const guideUrl = isPanda ? GAME_URLS.pandaGuide : GAME_URLS.beaconGuide;
   const video = isPanda ? VIDEOS.panda : VIDEOS.beacon;
+
+  const handleShare = useCallback(async () => {
+    const shareText = isPanda
+      ? lang === 'zh'
+        ? '我在《竹林无双》杀疯了！免费免下载网页国风割草肉鸽，神兵觉醒太上头，敢不敢来挑战最高波次？https://game.pidanzz.com/bamboo-guardians/'
+        : 'Slashing through waves in Bamboo Guardians — free browser wuxia roguelite with epic weapon evolutions! Can you beat Wave 10? https://game.pidanzz.com/bamboo-guardians/'
+      : lang === 'zh'
+        ? '我在《最后信标：地球余烬》轰出 44 米天基恒星光柱！免费 3D 机甲塔防网页版，快来和我比拼无尽最高波次！https://game.pidanzz.com/last-beacon/'
+        : 'Firing 44m orbital star-lances in Last Beacon — free 3D mecha tower defense in the browser! Can you beat my Endless Wave record? https://game.pidanzz.com/last-beacon/';
+
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareText);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+    if (!copied) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = shareText;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        // Ignore clipboard fallback errors in restricted environments
+      }
+    }
+
+    if (toastHideTimerRef.current !== null) window.clearTimeout(toastHideTimerRef.current);
+    if (toastClearTimerRef.current !== null) window.clearTimeout(toastClearTimerRef.current);
+
+    setShareToast({
+      msg:
+        lang === 'zh'
+          ? '已复制游戏挑战链接，快发给好友一起开爽！'
+          : 'Challenge link copied! Send it to a friend to beat your wave!',
+      closing: false,
+    });
+    toastHideTimerRef.current = window.setTimeout(() => {
+      setShareToast((prev) => (prev ? { ...prev, closing: true } : null));
+      toastClearTimerRef.current = window.setTimeout(() => {
+        setShareToast(null);
+      }, 260);
+    }, 2800);
+  }, [isPanda, lang]);
 
   const closeDialogSmoothly = useCallback(async () => {
     const dialog = dialogRef.current;
@@ -118,6 +184,7 @@ export function GameDetailClient({ game }: Props) {
             <a href="#tutorial">{lang === 'zh' ? '新手教学' : 'Tutorial'}</a>
             <a href="#guides">{lang === 'zh' ? '大神攻略' : 'Build Guides'}</a>
             <a href="#gallery">{lang === 'zh' ? '实机画廊' : 'Gallery'}</a>
+            <a href="#faq">{lang === 'zh' ? '常见问题' : 'FAQ'}</a>
           </nav>
 
           <div className="nav-controls">
@@ -190,9 +257,22 @@ export function GameDetailClient({ game }: Props) {
                     <span>{isPanda ? (lang === 'zh' ? '立即免费进入竹林开砍' : 'Play Bamboo Guardians Free') : (lang === 'zh' ? '立即空降曙光前哨开战' : 'Deploy to Outpost Dawn Free')}</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                   </a>
-                  <a href="#tutorial" className="btn-ghost" style={{ display: 'inline-flex', alignItems: 'center' }}>
-                    {lang === 'zh' ? '先看 30 秒新手教学 ↓' : 'Read Quick Tutorial ↓'}
-                  </a>
+                  <Link href={guideUrl} className="btn-ghost" style={{ display: 'inline-flex', alignItems: 'center' }}>
+                    {lang === 'zh' ? '查看完整通关攻略 →' : 'Read Full Build Guide →'}
+                  </Link>
+                  <button
+                    type="button"
+                    className="share-btn share-btn-hero"
+                    onClick={() => void handleShare()}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="18" cy="5" r="3" />
+                      <circle cx="6" cy="12" r="3" />
+                      <circle cx="18" cy="19" r="3" />
+                      <path d="M8.59 13.51 15.42 17.49M15.41 6.51 8.59 10.49" />
+                    </svg>
+                    <span>{lang === 'zh' ? '分享给好友挑战最高波次' : 'Share Challenge'}</span>
+                  </button>
                 </div>
               </div>
 
@@ -452,6 +532,30 @@ export function GameDetailClient({ game }: Props) {
               )}
             </div>
           </div>
+
+          <Link
+            href={guideUrl}
+            className={`guide-link-card guide-link-banner ${isPanda ? 'guide-link-panda' : 'guide-link-beacon'}`}
+            style={{ marginTop: 20 }}
+          >
+            <div>
+              <span className={`realm-badge ${isPanda ? 'badge-jade' : 'badge-solar'}`}>
+                {lang === 'zh' ? '深度长文攻略 · 持续更新' : 'Deep-Dive Strategy Guide'}
+              </span>
+              <h3>
+                {isPanda
+                  ? lang === 'zh'
+                    ? '查看《竹林无双》完整通关攻略：全宝物梯度表、3 模式打法与道场加点'
+                    : 'Read Full Bamboo Guardians Build Guide: Relic Tier List, 3 Modes & Dojo Upgrades'
+                  : lang === 'zh'
+                    ? '查看《最后信标》完整通关攻略：八大炮塔布防图、星核密室与三大领主速通'
+                    : 'Read Full Last Beacon Defense Guide: Turret Blueprints, Vaults & Boss Tactics'}
+              </h3>
+            </div>
+            <span className="guide-link-cta">
+              {lang === 'zh' ? '查看完整通关攻略 →' : 'Read Full Build Guide →'}
+            </span>
+          </Link>
         </section>
 
         {/* FULL SCREENSHOT GALLERY */}
@@ -480,9 +584,35 @@ export function GameDetailClient({ game }: Props) {
               </button>
             ))}
           </div>
+        </section>
+
+        {/* GAME-SPECIFIC INTERACTIVE FAQ ACCORDION */}
+        <section id="faq" className="section">
+          <div className="section-head">
+            <p className="section-kicker">
+              {isPanda ? 'BAMBOO GUARDIANS FAQ // 竹林无双常见问答' : 'LAST BEACON FAQ // 最后信标常见问答'}
+            </p>
+            <h2>
+              {lang === 'zh' ? '新手高频疑问 · 一分钟全看懂' : 'Frequently Asked Questions'}
+            </h2>
+          </div>
+
+          <div className="faq-list">
+            {faqs.map((item, idx) => (
+              <details key={item.qZh} className="faq-item" open={idx === 0}>
+                <summary>
+                  <span>{lang === 'en' ? item.qEn : item.qZh}</span>
+                  <i className="faq-chevron" aria-hidden="true" />
+                </summary>
+                <div className="faq-answer">
+                  <p>{lang === 'en' ? item.aEn : item.aZh}</p>
+                </div>
+              </details>
+            ))}
+          </div>
 
           {/* BOTTOM GIANT LAUNCH CTA */}
-          <div className="bento-card bento-wide bento-cta-card" style={{ marginTop: 28 }}>
+          <div className="bento-card bento-wide bento-cta-card" style={{ marginTop: 32 }}>
             <div>
               <h3>
                 {isPanda
@@ -501,6 +631,19 @@ export function GameDetailClient({ game }: Props) {
                   ? lang === 'zh' ? '立即开玩 · 竹林无双 →' : 'Play Bamboo Guardians →'
                   : lang === 'zh' ? '立即部署 · 最后信标 →' : 'Deploy to Last Beacon →'}
               </a>
+              <button
+                type="button"
+                className="share-btn share-btn-cta"
+                onClick={() => void handleShare()}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <path d="M8.59 13.51 15.42 17.49M15.41 6.51 8.59 10.49" />
+                </svg>
+                <span>{lang === 'zh' ? '分享给好友挑战最高波次' : 'Share Challenge'}</span>
+              </button>
               <Link
                 href={isPanda ? GAME_URLS.beaconPage : GAME_URLS.pandaPage}
                 className="btn-ghost"
@@ -523,11 +666,24 @@ export function GameDetailClient({ game }: Props) {
           </div>
           <div className="footer-links">
             <Link href={GAME_URLS.home}>{lang === 'zh' ? '返回游戏大厅' : 'Game Hall'}</Link>
+            <Link href={guideUrl}>{lang === 'zh' ? '完整通关攻略' : 'Full Build Guide'}</Link>
             <Link href={GAME_URLS.pandaPage}>{lang === 'zh' ? '竹林无双专题' : 'Bamboo Guardians'}</Link>
             <Link href={GAME_URLS.beaconPage}>{lang === 'zh' ? '最后信标专题' : 'Last Beacon'}</Link>
           </div>
         </div>
       </footer>
+
+      {shareToast && (
+        <div
+          className="share-toast"
+          role="status"
+          aria-live="polite"
+          data-state={shareToast.closing ? 'closing' : 'open'}
+        >
+          <span className="share-toast-dot" aria-hidden="true" />
+          <span>{shareToast.msg}</span>
+        </div>
+      )}
 
       {/* Cinema Lightbox Dialog */}
       <dialog

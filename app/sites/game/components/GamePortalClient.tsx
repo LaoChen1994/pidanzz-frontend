@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   GAME_CATALOG,
   GAME_URLS,
+  LATEST_UPDATES,
+  PORTAL_FAQS,
   VIDEOS,
   type GenreFilter,
   type Lang,
@@ -14,11 +16,16 @@ import {
 const HUB_COPY = {
   zh: {
     brandSub: '皮蛋游戏厅 · 免费高燃网页游戏',
-    navGames: '按类型选游戏',
+    navUpdates: '最新版本',
     navTrailers: '实机宣传片',
     navPanda: '竹林无双专题',
     navBeacon: '最后信标专题',
+    navFaq: '常见问题',
     navLive: '免费免下载 · 点开直接玩',
+    shareBtn: '分享给好友',
+    shareMsg:
+      '发现一个免费免下载的超爽网页肉鸽游戏厅《竹林无双》&《最后信标》，点开 3 秒直达战场，快来一起开爽！https://game.pidanzz.com/',
+    shareToast: '已复制官网链接，快发给好友一起开爽！',
     heroKicker: 'PIDANZZ GAME HALL // 免费高燃动作肉鸽合集',
     heroTitle1: '点开即开爽',
     heroTitle2: '不用下载、没有弹窗的精品肉鸽游戏厅',
@@ -27,6 +34,20 @@ const HUB_COPY = {
     filterAll: '🔥 全部热游 (2)',
     filterAction: '⚔️ 国风割草肉鸽',
     filterMecha: '🤖 3D 机甲塔防',
+    updatesKicker: "WHAT'S NEW // 最新版本重磅更新",
+    updatesTitle: '双作近期大更新 · 玩法全面升级',
+    updatesGuideCta: '看版本攻略',
+    updatesDetailCta: '进专题页 →',
+    guidesKicker: 'PRO STRATEGY ARCHIVE // 大神深度攻略站',
+    guidesTitle: '不想走弯路？两份毕业通关攻略直接抄作业',
+    guidePandaBadge: '竹林无双 · 深度图文攻略',
+    guidePandaTitle: '三大侠客毕业构筑、觉醒神兵公式与 3 模式无伤速通指南',
+    guidePandaPills: ['山岚 / 青团 / 石墨', '觉醒神兵合成表', '道场与狂热冲分'],
+    guidePandaCta: '查看《竹林无双》完整攻略',
+    guideBeaconBadge: '最后信标 · 深度图文攻略',
+    guideBeaconTitle: '八大炮塔黄金布防、四件套共鸣配装与三大领主通关攻略',
+    guideBeaconPills: ['4 大机甲配装', '星核密室速刷路线', '无尽余烬高波防线'],
+    guideBeaconCta: '查看《最后信标》完整攻略',
     trailerKicker: 'GAMEPLAY TRAILERS // 实机演示先看爽不爽',
     trailerTitle: '精彩实机宣传片 · 先睹为快',
     trailerPandaTitle: '《竹林无双》实机混剪宣传片',
@@ -42,17 +63,24 @@ const HUB_COPY = {
       { icon: '🔥', title: '百种流派越玩越上头', desc: '宝物叠层、传说神兵觉醒、机甲四件套共鸣、每日高难试炼，每一局都是全新套路！' },
       { icon: '🏆', title: '自动保存战绩与勋章', desc: '最高通关波次、击破纪录、解锁的战地勋章与配装预设都会自动留存，随时刷破个人极限。' },
     ],
+    faqKicker: 'PLAYER FAQ // 玩家常见问题',
+    faqTitle: '开玩前想知道的，都在这里',
     ctaTitle: '准备好了吗？现在就挑一个世界开刷！',
     ctaDesc: '不知道先玩哪款？想轻松解压选《竹林无双》，想造塔放天基大炮选《最后信标》。',
     footerCopy: '皮蛋游戏厅 · game.pidanzz.com · 愿你每一局都爽到停不下来',
   },
   en: {
     brandSub: 'PIDANZZ PLAY · FREE BROWSER ARCADE',
-    navGames: 'Browse by Genre',
+    navUpdates: "What's New",
     navTrailers: 'Trailers',
     navPanda: 'Bamboo Guardians',
     navBeacon: 'Last Beacon',
+    navFaq: 'FAQ',
     navLive: 'Free · Instant Play · No Ads',
+    shareBtn: 'Share',
+    shareMsg:
+      'Found a free zero-download browser roguelite arcade — Bamboo Guardians & Last Beacon! Drop in within 3 seconds: https://game.pidanzz.com/',
+    shareToast: 'Portal link copied! Share it with friends to play together!',
     heroKicker: 'PIDANZZ GAME HALL // FREE ACTION ROGUELITE ARCADE',
     heroTitle1: 'CLICK. SLASH. REPEAT.',
     heroTitle2: 'Zero-Download Browser Roguelites Built for Pure Fun',
@@ -61,6 +89,20 @@ const HUB_COPY = {
     filterAll: '🔥 All Games (2)',
     filterAction: '⚔️ Wuxia Horde Slasher',
     filterMecha: '🤖 3D Mecha Tower Defense',
+    updatesKicker: "WHAT'S NEW // MAJOR CONTENT DROPS",
+    updatesTitle: 'Latest Major Updates Across Both Worlds',
+    updatesGuideCta: 'Read Guide',
+    updatesDetailCta: 'Game Page →',
+    guidesKicker: 'PRO STRATEGY ARCHIVE // DEEP BUILD GUIDES',
+    guidesTitle: 'Master Every Wave with Our Deep-Dive Build Guides',
+    guidePandaBadge: 'Bamboo Guardians · Full Guide',
+    guidePandaTitle: 'Best Hero Builds, Evolution Recipes & 3-Mode Boss Playbook',
+    guidePandaPills: ['3 Panda Heroes', 'Evolution Recipes', 'Dojo & Fever Tips'],
+    guidePandaCta: 'Read Bamboo Guardians Guide',
+    guideBeaconBadge: 'Last Beacon · Full Guide',
+    guideBeaconTitle: 'Turret Ring Blueprints, 4-Piece Mech Sets & 3-Boss Tactics',
+    guideBeaconPills: ['4 Mech Loadouts', 'Star-Core Vault Routes', 'Endless Embers'],
+    guideBeaconCta: 'Read Last Beacon Guide',
     trailerKicker: 'GAMEPLAY TRAILERS // SEE THE ACTION FIRST',
     trailerTitle: 'Official Gameplay Reels',
     trailerPandaTitle: 'Bamboo Guardians — Gameplay Trailer',
@@ -76,6 +118,8 @@ const HUB_COPY = {
       { icon: '🔥', title: 'Wild Build Synergies', desc: 'Stack 24 relics, awaken divine weapons, trigger 4-piece mech set bonuses, and conquer daily trials.' },
       { icon: '🏆', title: 'Auto-Saved Records & Medals', desc: 'Your best waves, clears, loadouts, and medals stay saved right in your browser.' },
     ],
+    faqKicker: 'PLAYER FAQ // QUICK ANSWERS',
+    faqTitle: 'Frequently Asked Questions',
     ctaTitle: 'Ready to Jump In? Pick Your Battlefield!',
     ctaDesc: 'Craving fast martial arts mowing? Try Bamboo Guardians. Love building turrets & firing orbital lasers? Deploy to Last Beacon!',
     footerCopy: 'PIDANZZ GAME HALL · game.pidanzz.com · Play Free Anytime',
@@ -87,10 +131,13 @@ export function GamePortalClient() {
   const [realm, setRealm] = useState<Realm>('dual');
   const [genre, setGenre] = useState<GenreFilter>('all');
   const [audioEnabled, setAudioEnabled] = useState(false);
+  const [shareToast, setShareToast] = useState<{ msg: string; closing: boolean } | null>(null);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const toastHideTimerRef = useRef<number | null>(null);
+  const toastClearTimerRef = useRef<number | null>(null);
   const realmRef = useRef<Realm>(realm);
   realmRef.current = realm;
 
@@ -245,6 +292,53 @@ export function GamePortalClient() {
     playTone(587.33, 0.08, 'triangle', 0.045);
   };
 
+  useEffect(() => {
+    return () => {
+      if (toastHideTimerRef.current !== null) window.clearTimeout(toastHideTimerRef.current);
+      if (toastClearTimerRef.current !== null) window.clearTimeout(toastClearTimerRef.current);
+    };
+  }, []);
+
+  const handleShare = useCallback(async () => {
+    const shareText = t.shareMsg;
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareText);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+    if (!copied) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = shareText;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        // Ignore clipboard fallback errors in restricted environments
+      }
+    }
+
+    playTone(659.25, 0.09, 'sine', 0.045);
+    if (toastHideTimerRef.current !== null) window.clearTimeout(toastHideTimerRef.current);
+    if (toastClearTimerRef.current !== null) window.clearTimeout(toastClearTimerRef.current);
+
+    setShareToast({ msg: t.shareToast, closing: false });
+    toastHideTimerRef.current = window.setTimeout(() => {
+      setShareToast((prev) => (prev ? { ...prev, closing: true } : null));
+      toastClearTimerRef.current = window.setTimeout(() => {
+        setShareToast(null);
+      }, 260);
+    }, 2800);
+  }, [playTone, t.shareMsg, t.shareToast]);
+
   return (
     <div className="game-site-root" data-realm={realm} data-lang={lang}>
       <div ref={stageRef} className="realm-stage" aria-hidden="true">
@@ -271,10 +365,11 @@ export function GamePortalClient() {
           </a>
 
           <nav className="nav-links" aria-label="主导航">
-            <a href="#games">{t.navGames}</a>
+            <a href="#updates">{t.navUpdates}</a>
             <a href="#trailers">{t.navTrailers}</a>
             <Link href={GAME_URLS.pandaPage}>{t.navPanda}</Link>
             <Link href={GAME_URLS.beaconPage}>{t.navBeacon}</Link>
+            <a href="#faq">{t.navFaq}</a>
           </nav>
 
           <div className="nav-controls">
@@ -282,6 +377,19 @@ export function GamePortalClient() {
               <i className="live-dot" aria-hidden="true" />
               <span>{t.navLive}</span>
             </span>
+            <button
+              type="button"
+              className="share-btn share-btn-nav"
+              onClick={() => void handleShare()}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <path d="M8.59 13.51 15.42 17.49M15.41 6.51 8.59 10.49" />
+              </svg>
+              <span>{t.shareBtn}</span>
+            </button>
             <button
               type="button"
               className="icon-btn"
@@ -457,6 +565,108 @@ export function GamePortalClient() {
           </div>
         </section>
 
+        {/* WHAT'S NEW — MAJOR UPDATES SHOWCASE */}
+        <section id="updates" className="section">
+          <div className="section-head">
+            <p className="section-kicker">{t.updatesKicker}</p>
+            <h2>{t.updatesTitle}</h2>
+          </div>
+
+          <div className="updates-grid">
+            {LATEST_UPDATES.map((update) => {
+              const isPanda = update.game === 'panda';
+              const copy = update[lang];
+              return (
+                <article
+                  key={update.id}
+                  className={`update-card ${isPanda ? 'update-card-panda' : 'update-card-beacon'}`}
+                  onMouseEnter={() => setRealm(update.game)}
+                  onMouseLeave={() => setRealm('dual')}
+                >
+                  <div className="update-card-head">
+                    <span className={`update-tag ${isPanda ? 'update-tag-jade' : 'update-tag-solar'}`}>
+                      {copy.tag}
+                    </span>
+                    <div className="update-meta-chips">
+                      <span className="version-badge">{update.version}</span>
+                      <time className="update-date" dateTime={update.date}>
+                        {update.date}
+                      </time>
+                    </div>
+                  </div>
+
+                  <h3>{copy.title}</h3>
+
+                  <ul className="update-highlights">
+                    {copy.highlights.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+
+                  <div className="update-actions">
+                    <a
+                      href={update.playUrl}
+                      className={`btn-launch ${isPanda ? 'btn-jade' : 'btn-solar'}`}
+                    >
+                      <span>{copy.cta}</span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    </a>
+                    <Link href={update.guideUrl} className="btn-ghost update-guide-btn">
+                      {t.updatesGuideCta}
+                    </Link>
+                    <Link
+                      href={update.detailUrl}
+                      className={`btn-inline ${isPanda ? 'btn-jade-outline' : 'btn-solar-outline'}`}
+                    >
+                      {t.updatesDetailCta}
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* PRO STRATEGY ARCHIVE QUICK-ENTRY STRIP */}
+        <section id="guides-hub" className="section section-compact">
+          <div className="section-head">
+            <p className="section-kicker">{t.guidesKicker}</p>
+            <h2>{t.guidesTitle}</h2>
+          </div>
+
+          <div className="guides-strip">
+            <Link href={GAME_URLS.pandaGuide} className="guide-link-card guide-link-panda">
+              <div className="guide-link-top">
+                <span className="realm-badge badge-jade">{t.guidePandaBadge}</span>
+                <span className="guide-link-arrow" aria-hidden="true">→</span>
+              </div>
+              <h3>{t.guidePandaTitle}</h3>
+              <div className="guide-link-pills">
+                {t.guidePandaPills.map((pill) => (
+                  <span key={pill}>{pill}</span>
+                ))}
+              </div>
+              <span className="guide-link-cta">{t.guidePandaCta} →</span>
+            </Link>
+
+            <Link href={GAME_URLS.beaconGuide} className="guide-link-card guide-link-beacon">
+              <div className="guide-link-top">
+                <span className="realm-badge badge-solar">{t.guideBeaconBadge}</span>
+                <span className="guide-link-arrow" aria-hidden="true">→</span>
+              </div>
+              <h3>{t.guideBeaconTitle}</h3>
+              <div className="guide-link-pills">
+                {t.guideBeaconPills.map((pill) => (
+                  <span key={pill}>{pill}</span>
+                ))}
+              </div>
+              <span className="guide-link-cta">{t.guideBeaconCta} →</span>
+            </Link>
+          </div>
+        </section>
+
         {/* PLAYABLE GAMEPLAY TRAILER THEATER */}
         <section id="trailers" className="section">
           <div className="section-head">
@@ -531,8 +741,30 @@ export function GamePortalClient() {
               </article>
             ))}
           </div>
+        </section>
 
-          <div className="bento-card bento-wide bento-cta-card" style={{ marginTop: 22 }}>
+        {/* INTERACTIVE ACCESSIBLE FAQ ACCORDION */}
+        <section id="faq" className="section">
+          <div className="section-head">
+            <p className="section-kicker">{t.faqKicker}</p>
+            <h2>{t.faqTitle}</h2>
+          </div>
+
+          <div className="faq-list">
+            {PORTAL_FAQS.map((item, idx) => (
+              <details key={item.qZh} className="faq-item" open={idx === 0}>
+                <summary>
+                  <span>{lang === 'en' ? item.qEn : item.qZh}</span>
+                  <i className="faq-chevron" aria-hidden="true" />
+                </summary>
+                <div className="faq-answer">
+                  <p>{lang === 'en' ? item.aEn : item.aZh}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+
+          <div className="bento-card bento-wide bento-cta-card" style={{ marginTop: 32 }}>
             <div>
               <h3>{t.ctaTitle}</h3>
               <p>{t.ctaDesc}</p>
@@ -544,6 +776,19 @@ export function GamePortalClient() {
               <a href={GAME_URLS.beaconPlay} className="btn-launch btn-solar">
                 {lang === 'zh' ? '立即开玩 · 最后信标' : 'Play Last Beacon'}
               </a>
+              <button
+                type="button"
+                className="share-btn share-btn-cta"
+                onClick={() => void handleShare()}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <path d="M8.59 13.51 15.42 17.49M15.41 6.51 8.59 10.49" />
+                </svg>
+                <span>{t.shareBtn}</span>
+              </button>
             </div>
           </div>
         </section>
@@ -556,13 +801,27 @@ export function GamePortalClient() {
             <span>{t.footerCopy}</span>
           </div>
           <div className="footer-links">
-            <Link href={GAME_URLS.pandaPage}>{lang === 'zh' ? '竹林无双专题 & 攻略' : 'Bamboo Guardians Page'}</Link>
-            <Link href={GAME_URLS.beaconPage}>{lang === 'zh' ? '最后信标专题 & 攻略' : 'Last Beacon Page'}</Link>
-            <a href={GAME_URLS.pandaPlay}>{lang === 'zh' ? '直接玩竹林无双' : 'Play Bamboo Guardians'}</a>
-            <a href={GAME_URLS.beaconPlay}>{lang === 'zh' ? '直接玩最后信标' : 'Play Last Beacon'}</a>
+            <Link href={GAME_URLS.pandaPage}>{lang === 'zh' ? '竹林无双专题' : 'Bamboo Guardians'}</Link>
+            <Link href={GAME_URLS.pandaGuide}>{lang === 'zh' ? '竹林无双深度攻略' : 'Bamboo Guide'}</Link>
+            <Link href={GAME_URLS.beaconPage}>{lang === 'zh' ? '最后信标专题' : 'Last Beacon'}</Link>
+            <Link href={GAME_URLS.beaconGuide}>{lang === 'zh' ? '最后信标深度攻略' : 'Beacon Guide'}</Link>
+            <a href={GAME_URLS.pandaPlay}>{lang === 'zh' ? '直接玩竹林无双' : 'Play Bamboo'}</a>
+            <a href={GAME_URLS.beaconPlay}>{lang === 'zh' ? '直接玩最后信标' : 'Play Beacon'}</a>
           </div>
         </div>
       </footer>
+
+      {shareToast && (
+        <div
+          className="share-toast"
+          role="status"
+          aria-live="polite"
+          data-state={shareToast.closing ? 'closing' : 'open'}
+        >
+          <span className="share-toast-dot" aria-hidden="true" />
+          <span>{shareToast.msg}</span>
+        </div>
+      )}
     </div>
   );
 }

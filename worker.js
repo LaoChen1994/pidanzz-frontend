@@ -6,7 +6,7 @@ const HOST_TO_SITE = {
   'game.pidanzz.com': '/sites/game',
 };
 
-const GAME_SUBPAGE_PREFIXES = ['/bamboo-guardians', '/last-beacon'];
+const GAME_SUBPAGE_PREFIXES = ['/bamboo-guardians', '/last-beacon', '/guides'];
 const BYPASS_PREFIXES = ['/_next/', '/sites/', '/favicon', '/icon', '/robots.txt', '/sitemap.xml'];
 
 export default {
