@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { LiteVideoPlayer } from './LiteVideoPlayer';
 import {
   ALL_GALLERY_SHOTS,
   BEACON_BUILD_GUIDES,
@@ -277,16 +278,13 @@ export function GameDetailClient({ game }: Props) {
               </div>
 
               <div className="trailer-video-wrap" style={{ boxShadow: '0 24px 60px rgba(0,0,0,0.65)' }}>
-                <video
-                  controls
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
+                <LiteVideoPlayer
+                  src={video.src}
                   poster={video.poster}
-                >
-                  <source src={video.src} type="video/mp4" />
-                </video>
+                  title={isPanda ? '《竹林无双》实机宣传片' : '《最后信标：地球余烬》3D 实机宣传片'}
+                  badge={isPanda ? (lang === 'zh' ? '▶ 点击播放 · 0:12 高清 2D 实机' : '▶ Watch Gameplay Reel') : (lang === 'zh' ? '▶ 点击播放 · 3D 机甲天基光柱实机' : '▶ Watch 3D Action Reel')}
+                  eagerPoster
+                />
               </div>
             </div>
           </div>
