@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import '../game.css';
-import { GameDetailClient } from '../components/GameDetailClient';
+import { GameDetailServer } from '../components/GameDetailServer';
 import { SeoJsonLd } from '../components/SeoJsonLd';
 import { GAME_URLS, PANDA_FAQS } from '../components/game-data';
 
@@ -158,7 +158,7 @@ export default function BambooGuardiansPage() {
   return (
     <>
       <SeoJsonLd data={pandaJsonLd} />
-      <GameDetailClient game="panda" />
+      <GameDetailServer game="panda" />
     </>
   );
 }

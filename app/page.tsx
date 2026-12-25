@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import './matrix.css';
 import { SITES } from '../lib/sites';
 
 export default function StudioHubPage() {

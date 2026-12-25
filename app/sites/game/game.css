@@ -94,7 +94,7 @@
 .game-site-root .brand-emblem circle { fill: var(--solar); stroke: none; }
 .game-site-root .brand-text { display: grid; line-height: 1.1; }
 .game-site-root .brand-text strong {
-  font-family: var(--font-mono); font-size: 16px; letter-spacing: 0.16em;
+  font-family: var(--font-mono); font-size: 16px; letter-spacing: 0.16em; white-space: nowrap;
   background: linear-gradient(90deg, #ffe59e 0%, #86efac 50%, #7dd3fc 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
@@ -131,7 +131,7 @@
   border: 1px solid var(--border); background: rgba(8, 16, 20, 0.8);
 }
 .game-site-root .lang-switch button {
-  padding: 5px 11px; border: 0; border-radius: 999px; background: transparent;
+  padding: 5px 11px; border: 0; border-radius: 999px; background: transparent; white-space: nowrap;
   color: #a9bac0; font-size: 13px; font-weight: 700; cursor: pointer;
   transition: background-color 180ms ease, color 180ms ease, transform var(--dur-press) var(--ease-out);
 }
@@ -425,8 +425,13 @@
   .game-site-root .bento-cta-card { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
-  .game-site-root .nav-links, .game-site-root .live-pill { display: none; }
-  .game-site-root .nav-inner { padding: 10px 16px; }
+  .game-site-root .nav-links, .game-site-root .live-pill, .game-site-root .brand-text small { display: none; }
+  .game-site-root .nav-inner { padding: 10px 14px; gap: 8px; }
+  .game-site-root .nav-controls { gap: 6px; flex-shrink: 0; }
+  .game-site-root .brand-emblem { width: 32px; height: 32px; }
+  .game-site-root .brand-text strong { font-size: 13.5px; letter-spacing: 0.08em; }
+  .game-site-root .icon-btn { width: 34px; height: 34px; }
+  .game-site-root .lang-switch button { padding: 4px 8px; font-size: 12px; }
   .game-site-root .hero { padding: 20px 16px 28px; }
   .game-site-root .portal-card { grid-template-rows: 230px 1fr; }
   .game-site-root .card-hero-cutout { width: 168px; height: 168px; right: 12px; }
@@ -465,7 +470,7 @@
   color: #d6ebe2; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
 }
 .game-site-root .hot-chip {
-  padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
+  padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 800; white-space: nowrap;
   color: #fff6d6; background: linear-gradient(135deg, rgba(194, 67, 54, 0.88), rgba(217, 119, 6, 0.88));
   border: 1px solid rgba(255, 226, 168, 0.55);
 }

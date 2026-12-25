@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import '../game.css';
-import { GameDetailClient } from '../components/GameDetailClient';
+import { GameDetailServer } from '../components/GameDetailServer';
 import { SeoJsonLd } from '../components/SeoJsonLd';
 import { BEACON_FAQS, GAME_URLS } from '../components/game-data';
 
@@ -163,7 +163,7 @@ export default function LastBeaconPage() {
   return (
     <>
       <SeoJsonLd data={beaconJsonLd} />
-      <GameDetailClient game="beacon" />
+      <GameDetailServer game="beacon" />
     </>
   );
 }

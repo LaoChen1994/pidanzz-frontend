@@ -14,7 +14,7 @@
   "scripts": {
     "dev": "next dev",
     "typecheck": "tsc --noEmit",
-    "build": "next build",
+    "build": "next build && node scripts/optimize-export.mjs",
     "start": "wrangler dev --local --ip 127.0.0.1",
     "deploy": "pnpm run build && wrangler deploy"
   },

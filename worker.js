@@ -1,7 +1,7 @@
 /**
  * PIDANZZ Multi-Site Edge Router (Cloudflare Workers)
  * Maps incoming Host headers (e.g. game.pidanzz.com) to pre-rendered Next.js site routes (/sites/<slug>/)
- * with aggressive Edge Cache + immutable static Cache-Control headers for instant global loads!
+ * with Early Hints Link preload headers, Vary: Accept-Encoding, and PoP caching when accessed directly.
  */
 const HOST_TO_SITE = {
   'game.pidanzz.com': '/sites/game',
@@ -9,6 +9,15 @@ const HOST_TO_SITE = {
 
 const GAME_SUBPAGE_PREFIXES = ['/bamboo-guardians', '/last-beacon', '/guides'];
 const BYPASS_PREFIXES = ['/_next/', '/sites/', '/favicon', '/icon', '/robots.txt', '/sitemap.xml'];
+const COMPRESSIBLE_RE = /^(text\/|application\/(?:javascript|json)|image\/svg\+xml)/i;
+
+const EARLY_HINTS_LINKS = {
+  '/': '</sites/game/panda-bg-card.webp>; rel=preload; as=image; fetchpriority=high, </sites/game/panda-shanlan-card.webp>; rel=preload; as=image; fetchpriority=high, </sites/game/beacon-shot-cinema-card.webp>; rel=preload; as=image; fetchpriority=high',
+  '/bamboo-guardians': '</sites/game/panda-bg.webp>; rel=preload; as=image; fetchpriority=high, </sites/game/panda-shot-boss.webp>; rel=preload; as=image; fetchpriority=high',
+  '/bamboo-guardians/': '</sites/game/panda-bg.webp>; rel=preload; as=image; fetchpriority=high, </sites/game/panda-shot-boss.webp>; rel=preload; as=image; fetchpriority=high',
+  '/last-beacon': '</sites/game/beacon-shot-cinema.webp>; rel=preload; as=image; fetchpriority=high, </sites/game/beacon-shot-superlaser.webp>; rel=preload; as=image; fetchpriority=high',
+  '/last-beacon/': '</sites/game/beacon-shot-cinema.webp>; rel=preload; as=image; fetchpriority=high, </sites/game/beacon-shot-superlaser.webp>; rel=preload; as=image; fetchpriority=high',
+};
 
 function getCacheControl(pathname) {
   if (pathname.startsWith('/_next/static/')) {
@@ -17,16 +26,48 @@ function getCacheControl(pathname) {
   if (/\.(webp|png|jpg|jpeg|svg|ico|woff2|mp4)$/i.test(pathname)) {
     return 'public, max-age=604800, s-maxage=604800, stale-while-revalidate=2592000';
   }
+  if (pathname.endsWith('.json')) {
+    return 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800';
+  }
   if (pathname === '/robots.txt' || pathname === '/sitemap.xml') {
     return 'public, max-age=3600, s-maxage=3600';
   }
   return 'public, max-age=180, s-maxage=3600, stale-while-revalidate=86400';
 }
 
-function withCacheHeaders(response, pathname) {
+function appendVary(headers, token) {
+  const existing = headers.get('Vary');
+  if (!existing) {
+    headers.set('Vary', token);
+    return;
+  }
+  const parts = existing.split(',').map((s) => s.trim().toLowerCase());
+  if (parts.includes('*') || parts.includes(token.toLowerCase())) return;
+  headers.set('Vary', `${existing}, ${token}`);
+}
+
+function makeCacheKey(url) {
+  const keyUrl = new URL(url.toString());
+  for (const key of [...keyUrl.searchParams.keys()]) {
+    if (/^(utm_|fbclid$|gclid$)/i.test(key)) {
+      keyUrl.searchParams.delete(key);
+    }
+  }
+  return new Request(keyUrl.toString(), { method: 'GET' });
+}
+
+function decorateResponse(response, pathname) {
   if (!response || response.status !== 200) return response;
   const headers = new Headers(response.headers);
   headers.set('Cache-Control', getCacheControl(pathname));
+  const contentType = headers.get('Content-Type') || '';
+  if (COMPRESSIBLE_RE.test(contentType)) {
+    appendVary(headers, 'Accept-Encoding');
+  }
+  const linkHeader = EARLY_HINTS_LINKS[pathname];
+  if (linkHeader && !headers.has('Link')) {
+    headers.set('Link', linkHeader);
+  }
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -38,11 +79,12 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
-    const isCacheableGet = request.method === 'GET' && !request.headers.has('Range');
+    // Skip redundant caches.default lookup/put when called behind i-upgrade gateway Worker
+    const viaGateway = request.headers.get('X-Internal-Gateway') === '1';
+    const isCacheableGet = !viaGateway && request.method === 'GET' && !request.headers.has('Range');
 
-    // Fast path: serve straight from Cloudflare Edge PoP Cache!
-    const cache = typeof caches !== 'undefined' ? caches.default : null;
-    const cacheKey = isCacheableGet ? new Request(url.toString(), { method: 'GET' }) : null;
+    const cache = isCacheableGet && typeof caches !== 'undefined' ? caches.default : null;
+    const cacheKey = cache ? makeCacheKey(url) : null;
     if (cache && cacheKey) {
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
@@ -79,7 +121,7 @@ export default {
     }
 
     const raw = await env.ASSETS.fetch(assetRequest);
-    const finalResp = withCacheHeaders(raw, pathname);
+    const finalResp = decorateResponse(raw, pathname);
 
     if (cache && cacheKey && finalResp.status === 200) {
       ctx.waitUntil(cache.put(cacheKey, finalResp.clone()));

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import '../../game.css';
 import { SeoJsonLd } from '../../components/SeoJsonLd';
 import { GAME_URLS } from '../../components/game-data';
@@ -240,12 +239,12 @@ export default function LastBeaconGuidePage() {
       <header className="site-nav">
         <div className="nav-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <Link href={GAME_URLS.home} className="back-link">
+            <a href={GAME_URLS.home} className="back-link">
               ← 游戏大厅
-            </Link>
-            <Link href={GAME_URLS.beaconPage} className="back-link">
+            </a>
+            <a href={GAME_URLS.beaconPage} className="back-link">
               最后信标专题
-            </Link>
+            </a>
           </div>
 
           <nav className="nav-links" aria-label="攻略目录导航">
@@ -273,9 +272,9 @@ export default function LastBeaconGuidePage() {
           {/* Breadcrumb & Hero Header */}
           <header className="guide-article-hero">
             <nav aria-label="面包屑导航" className="guide-breadcrumb">
-              <Link href={GAME_URLS.home}>皮蛋游戏厅</Link>
+              <a href={GAME_URLS.home}>皮蛋游戏厅</a>
               <span aria-hidden="true"> / </span>
-              <Link href={GAME_URLS.beaconPage}>最后信标：地球余烬专题</Link>
+              <a href={GAME_URLS.beaconPage}>最后信标：地球余烬专题</a>
               <span aria-hidden="true"> / </span>
               <span>2026 终极攻略</span>
             </nav>
@@ -300,9 +299,9 @@ export default function LastBeaconGuidePage() {
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </a>
-              <Link href={GAME_URLS.beaconPage} className="btn-ghost" style={{ display: 'inline-flex', alignItems: 'center' }}>
+              <a href={GAME_URLS.beaconPage} className="btn-ghost" style={{ display: 'inline-flex', alignItems: 'center' }}>
                 返回《最后信标》专题 & 看 3D 实机宣传片
-              </Link>
+              </a>
             </div>
 
             <nav className="guide-toc" aria-label="本文章节速览">
@@ -466,13 +465,13 @@ export default function LastBeaconGuidePage() {
               <a href={GAME_URLS.beaconPlay} className="btn-launch btn-solar">
                 立即部署曙光前哨 →
               </a>
-              <Link
+              <a
                 href={GAME_URLS.pandaGuide}
                 className="btn-ghost"
                 style={{ display: 'inline-flex', alignItems: 'center' }}
               >
                 看《竹林无双》2026 通关攻略
-              </Link>
+              </a>
             </div>
           </footer>
         </article>
@@ -485,10 +484,10 @@ export default function LastBeaconGuidePage() {
             <span>皮蛋游戏厅 · game.pidanzz.com · 免费免下载精品网页肉鸽攻略站</span>
           </div>
           <div className="footer-links">
-            <Link href={GAME_URLS.home}>游戏大厅</Link>
-            <Link href={GAME_URLS.beaconPage}>最后信标专题</Link>
-            <Link href={GAME_URLS.pandaPage}>竹林无双专题</Link>
-            <Link href={GAME_URLS.pandaGuide}>竹林无双通关攻略</Link>
+            <a href={GAME_URLS.home}>游戏大厅</a>
+            <a href={GAME_URLS.beaconPage}>最后信标专题</a>
+            <a href={GAME_URLS.pandaPage}>竹林无双专题</a>
+            <a href={GAME_URLS.pandaGuide}>竹林无双通关攻略</a>
           </div>
         </div>
       </footer>
