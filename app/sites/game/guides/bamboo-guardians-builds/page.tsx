@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import '../../game.css';
 import { SeoJsonLd } from '../../components/SeoJsonLd';
 import { GAME_URLS } from '../../components/game-data';
@@ -243,12 +242,12 @@ export default function BambooGuardiansGuidePage() {
       <header className="site-nav">
         <div className="nav-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <Link href={GAME_URLS.home} className="back-link">
+            <a href={GAME_URLS.home} className="back-link">
               ← 游戏大厅
-            </Link>
-            <Link href={GAME_URLS.pandaPage} className="back-link">
+            </a>
+            <a href={GAME_URLS.pandaPage} className="back-link">
               竹林无双专题
-            </Link>
+            </a>
           </div>
 
           <nav className="nav-links" aria-label="攻略目录导航">
@@ -276,9 +275,9 @@ export default function BambooGuardiansGuidePage() {
           {/* Breadcrumb & Hero Header */}
           <header className="guide-article-hero">
             <nav aria-label="面包屑导航" className="guide-breadcrumb">
-              <Link href={GAME_URLS.home}>皮蛋游戏厅</Link>
+              <a href={GAME_URLS.home}>皮蛋游戏厅</a>
               <span aria-hidden="true"> / </span>
-              <Link href={GAME_URLS.pandaPage}>竹林无双官方专题</Link>
+              <a href={GAME_URLS.pandaPage}>竹林无双官方专题</a>
               <span aria-hidden="true"> / </span>
               <span>2026 最全通关攻略</span>
             </nav>
@@ -304,9 +303,9 @@ export default function BambooGuardiansGuidePage() {
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </a>
-              <Link href={GAME_URLS.pandaPage} className="btn-ghost" style={{ display: 'inline-flex', alignItems: 'center' }}>
+              <a href={GAME_URLS.pandaPage} className="btn-ghost" style={{ display: 'inline-flex', alignItems: 'center' }}>
                 返回《竹林无双》专题 & 看实机视频
-              </Link>
+              </a>
             </div>
 
             <nav className="guide-toc" aria-label="本文章节速览">
@@ -508,13 +507,13 @@ export default function BambooGuardiansGuidePage() {
               <a href={GAME_URLS.pandaPlay} className="btn-launch btn-jade">
                 立即免费进入竹林开砍 →
               </a>
-              <Link
+              <a
                 href={GAME_URLS.beaconGuide}
                 className="btn-ghost"
                 style={{ display: 'inline-flex', alignItems: 'center' }}
               >
                 看《最后信标》2026 终极攻略
-              </Link>
+              </a>
             </div>
           </footer>
         </article>
@@ -527,10 +526,10 @@ export default function BambooGuardiansGuidePage() {
             <span>皮蛋游戏厅 · game.pidanzz.com · 免费免下载精品网页肉鸽攻略站</span>
           </div>
           <div className="footer-links">
-            <Link href={GAME_URLS.home}>游戏大厅</Link>
-            <Link href={GAME_URLS.pandaPage}>竹林无双专题</Link>
-            <Link href={GAME_URLS.beaconPage}>最后信标专题</Link>
-            <Link href={GAME_URLS.beaconGuide}>最后信标终极攻略</Link>
+            <a href={GAME_URLS.home}>游戏大厅</a>
+            <a href={GAME_URLS.pandaPage}>竹林无双专题</a>
+            <a href={GAME_URLS.beaconPage}>最后信标专题</a>
+            <a href={GAME_URLS.beaconGuide}>最后信标终极攻略</a>
           </div>
         </div>
       </footer>

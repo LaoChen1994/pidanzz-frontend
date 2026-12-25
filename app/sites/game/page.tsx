@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import './game.css';
-import { GamePortalClient } from './components/GamePortalClient';
+import { GamePortalServer } from './components/GamePortalServer';
 import { SeoJsonLd } from './components/SeoJsonLd';
 import { GAME_URLS, PORTAL_FAQS } from './components/game-data';
 
@@ -163,7 +163,7 @@ export default function GameSitePage() {
   return (
     <>
       <SeoJsonLd data={portalJsonLd} />
-      <GamePortalClient />
+      <GamePortalServer />
     </>
   );
 }

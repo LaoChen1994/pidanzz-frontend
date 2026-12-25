@@ -1,36 +1,38 @@
-'use client';
-
-import { useState } from 'react';
-
-interface LiteVideoPlayerProps {
+interface LiteVideoFacadeProps {
   src: string;
   poster: string;
   title: string;
-  badge?: string;
+  badge: string;
   eagerPoster?: boolean;
+  badgeI18nKey?: string;
+  titleI18nKey?: string;
 }
 
-export function LiteVideoPlayer({ src, poster, title, badge, eagerPoster = false }: LiteVideoPlayerProps) {
-  const [playing, setPlaying] = useState(false);
-
-  if (playing) {
-    return (
-      <video controls autoPlay muted loop playsInline poster={poster}>
-        <source src={src} type="video/mp4" />
-      </video>
-    );
-  }
-
+export function LiteVideoFacade({
+  src,
+  poster,
+  title,
+  badge,
+  eagerPoster = false,
+  badgeI18nKey,
+  titleI18nKey,
+}: LiteVideoFacadeProps) {
   return (
     <button
       type="button"
       className="lite-video-facade"
       aria-label={`播放视频：${title}`}
-      onClick={() => setPlaying(true)}
+      data-video-src={src}
+      data-video-poster={poster}
+      data-video-title={title}
+      data-i18n-aria-prefix="videoAriaPrefix"
+      data-i18n-video-title={titleI18nKey}
     >
       <img
         src={poster}
         alt={title}
+        width={960}
+        height={600}
         loading={eagerPoster ? 'eager' : 'lazy'}
         decoding="async"
         fetchPriority={eagerPoster ? 'high' : 'low'}
@@ -41,7 +43,9 @@ export function LiteVideoPlayer({ src, poster, title, badge, eagerPoster = false
           <path d="M8 5.5v13l11-6.5z" />
         </svg>
       </span>
-      <span className="lite-video-label">{badge ?? '▶ 点击播放实机演示'}</span>
+      <span className="lite-video-label" data-i18n={badgeI18nKey}>
+        {badge}
+      </span>
     </button>
   );
 }
