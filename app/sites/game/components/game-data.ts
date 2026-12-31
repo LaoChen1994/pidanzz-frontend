@@ -1,12 +1,14 @@
 export type Lang = 'zh' | 'en';
-export type Realm = 'dual' | 'panda' | 'beacon';
-export type GenreFilter = 'all' | 'action-roguelite' | 'mecha-td';
+export type Realm = 'dual' | 'panda' | 'beacon' | 'shadow';
+export type GenreFilter = 'all' | 'open-world-arpg' | 'action-roguelite' | 'mecha-td';
 export type PandaUnitId = 'shanlan' | 'qingtuan' | 'shimo';
 export type BeaconUnitId = 'solaris' | 'echo' | 'titan' | 'valkyrie';
 
 export const GAME_URLS = {
+  shadowPlay: 'https://game.pidanzz.com/shadow-realm/',
   pandaPlay: 'https://game.pidanzz.com/panda/',
   beaconPlay: 'https://game.pidanzz.com/wasteland-survival/',
+  shadowPage: '/abyss-chronicle/',
   pandaPage: '/bamboo-guardians/',
   beaconPage: '/last-beacon/',
   pandaGuide: '/guides/bamboo-guardians-builds/',
@@ -26,13 +28,13 @@ export const VIDEOS = {
 } as const;
 
 export interface GameCatalogCard {
-  id: 'panda' | 'beacon';
-  genre: 'action-roguelite' | 'mecha-td';
+  id: 'shadow' | 'panda' | 'beacon';
+  genre: 'open-world-arpg' | 'action-roguelite' | 'mecha-td';
   playUrl: string;
   detailUrl: string;
   coverImg: string;
   cutoutImg?: string;
-  videoSrc: string;
+  videoSrc?: string;
   zh: {
     genreLabel: string;
     hotTag: string;
@@ -58,6 +60,45 @@ export interface GameCatalogCard {
 }
 
 export const GAME_CATALOG: readonly GameCatalogCard[] = [
+  {
+    id: 'shadow',
+    genre: 'open-world-arpg',
+    playUrl: GAME_URLS.shadowPlay,
+    detailUrl: GAME_URLS.shadowPage,
+    coverImg: '/sites/game/shadow-realm-cover.webp',
+    zh: {
+      genreLabel: '3D 写实暗黑 ARPG · 无缝开放世界',
+      hotTag: '🆕 全新大作上线',
+      name: '暗影纪元：遗忘圣域',
+      sub: '传奇暗黑刷宝 · 三职业 27 节点技能树 · 云端账号存档',
+      hook: '浏览器直开 3D 写实 PBR 暗黑奇幻开放世界！化身狂战士、烈焰法师或暗影召唤师，纵横勇者庇护城、翡翠古林、幽冥矿洞与赤月熔岩魔窟；挑战腐朽古树王、白骨领主与深渊领主，狂爆暗金套装、冲层无尽秘境、体验采药垂钓炼金与 15 项成就殿堂，更支持云端账号同步、多角色共享仓库与全服行会拍卖行！',
+      pills: ['三职业 & 27 节点技能树', '3D 写实首领 & 暗金神装', '采药钓鱼炼金 · 云端存档'],
+      metrics: [
+        ['3 大', '职业 & 技能树'],
+        ['4 大', '无缝开放生态区'],
+        ['8 章', '主线 & 支线成就'],
+        ['云端', '账号多角 & 行会'],
+      ],
+      playCta: '立即踏入遗忘圣域',
+      detailCta: '查看玩法 & 职业专题',
+    },
+    en: {
+      genreLabel: '3D Photoreal Dark Fantasy ARPG · Open World',
+      hotTag: '🆕 Brand New Launch',
+      name: 'Shadow Realm: Forgotten Sanctuary',
+      sub: 'Diablo-Style Loot ARPG · 3 Classes & Skill Trees · Cloud Accounts',
+      hook: 'Launch a photoreal PBR 3D open-world dark fantasy ARPG right in your browser! Play Warrior, Flame Mage, or Shadow Summoner across Sanctuary, Darkwood, Bonegrave Mine, and Lava Cavern. Slay world bosses for legendary sets, push Endless Rifts, gather herbs, fish & brew elixirs, unlock 15 achievements, and sync your roster in the cloud!',
+      pills: ['3 Classes & 27-Node Trees', 'Photoreal Bosses & Loot Beams', 'Herbalism/Fishing · Cloud Save'],
+      metrics: [
+        ['3', 'Classes & Skill Trees'],
+        ['4', 'Seamless 3D Biomes'],
+        ['8 Ch.', 'Story & Side Quests'],
+        ['Cloud', 'Accounts & Guilds'],
+      ],
+      playCta: 'Enter Shadow Realm Free',
+      detailCta: 'Classes & Features',
+    },
+  },
   {
     id: 'panda',
     genre: 'action-roguelite',
@@ -575,12 +616,12 @@ export const ALL_GALLERY_SHOTS = [
 
 export interface UpdatePatchNote {
   id: string;
-  game: 'panda' | 'beacon';
+  game: 'shadow' | 'panda' | 'beacon';
   version: string;
   date: string;
   playUrl: string;
   detailUrl: string;
-  guideUrl: string;
+  guideUrl?: string;
   zh: {
     tag: string;
     title: string;
@@ -596,6 +637,36 @@ export interface UpdatePatchNote {
 }
 
 export const LATEST_UPDATES: readonly UpdatePatchNote[] = [
+  {
+    id: 'shadow-v1-launch',
+    game: 'shadow',
+    version: 'v1.0 公测上线',
+    date: '2026-12',
+    playUrl: GAME_URLS.shadowPlay,
+    detailUrl: GAME_URLS.shadowPage,
+    zh: {
+      tag: '暗影纪元 · 重磅新游公测',
+      title: '3D 写实暗黑开放世界、采药垂钓炼金 & 云端联机全面上线',
+      highlights: [
+        '3D 写实 PBR 角色、武装怪物与三大世界首领（古树王、白骨领主、深渊领主）震撼登场',
+        '狂战士 / 烈焰法师 / 暗影召唤师三大职业，配 27 节点技能树、流派码分享与卡奈魔盒萃取',
+        '新增采药、圣域翡翠池垂钓、炼金工坊 6 大秘药料理、15 项成就殿堂与 8 章史诗主线',
+        '独立云端通行证（本地 3 秒缓存 + 云端 60 秒智能对账），支持多角色共享仓库、拍卖行与行会',
+      ],
+      cta: '立即开荒暗影纪元',
+    },
+    en: {
+      tag: 'Shadow Realm · Grand Launch',
+      title: 'Photoreal 3D Open-World ARPG, Life Skills & Cloud Progression Live',
+      highlights: [
+        'Photoreal PBR heroes, armed monsters, and 3 colossal World Bosses across 4 seamless biomes',
+        'Warrior, Flame Mage & Shadow Summoner with 27-node skill trees, build codes & Kanai extraction',
+        'Herbalism, Sanctuary Pier Fishing, 6 Alchemy Elixirs/Dishes, 15 Achievements & 8-Chapter Story',
+        'Cloud account sync (3s local cache + 60s cloud reconcile), 4-slot roster, Shared Stash, Market & Guilds',
+      ],
+      cta: 'Play Shadow Realm Now',
+    },
+  },
   {
     id: 'panda-v2-0',
     game: 'panda',
@@ -673,40 +744,40 @@ export interface FaqEntry {
 
 export const PORTAL_FAQS: readonly FaqEntry[] = [
   {
-    qZh: '这两款游戏需要下载安装或注册账号吗？收费吗？',
-    aZh: '完全免费，无需下载安装包，也不用注册登录！直接在电脑或手机浏览器里点击「立即免费开玩」，几秒内就能开打，没有任何强制弹窗或付费门槛。',
-    qEn: 'Do I need to download, install, or create an account? Is it free?',
-    aEn: 'Both games are 100% free to play right in your browser — no downloads, no installs, and no sign-up required. Just click Play and jump straight into action in seconds!',
+    qZh: '这三款游戏需要下载安装或收费吗？',
+    aZh: '全部 100% 免费，无需下载安装包！直接在浏览器点击「立即开玩」几秒即达战场，没有强制弹窗或氪金门槛。《竹林无双》和《最后信标》免注册直接本地存档；《暗影纪元：遗忘圣域》既可游客秒玩，也可免费注册云端通行证，跨设备同步多角色与装备仓库！',
+    qEn: 'Do I need to download or pay to play these three games?',
+    aEn: 'All three games are 100% free in your browser with zero downloads or ad popups! Bamboo Guardians and Last Beacon auto-save locally with zero sign-up, while Shadow Realm supports both instant guest play and free cloud accounts for cross-device roster syncing.',
   },
   {
     qZh: '手机和平板可以玩吗？操作顺手吗？',
-    aZh: '全面支持手机与平板横屏畅玩！《竹林无双》v2.0 专为触屏优化了左侧虚拟摇杆、右侧大闪避键与高清 2D 潮玩画面，秒开不发烫；《最后信标：地球余烬》同样适配触屏与键鼠双端，随时随地都能来一局。',
+    aZh: '三款游戏均支持电脑键鼠与移动端触屏体验！《竹林无双》v2.0 专为触屏优化左侧摇杆与高清 2D 潮玩画面；《最后信标》与《暗影纪元：遗忘圣域》均配备触屏虚拟按键与智能辅助挂机，随时随地都能刷一局。',
     qEn: 'Can I play on mobile or tablet?',
-    aEn: 'Yes! Both games support mobile landscape play with touch-friendly joysticks and big action buttons. Bamboo Guardians v2.0’s HD 2D art runs super light and crisp on phones, while Last Beacon supports both touch and desktop keyboard+mouse.',
+    aEn: 'Yes! All three titles support desktop keyboard+mouse and mobile touch controls — Bamboo Guardians shines on mobile landscape, while Last Beacon and Shadow Realm include touch buttons and smart auto-combat helpers.',
   },
   {
-    qZh: '我的武馆秘技、机甲装备和通关记录会丢失吗？',
-    aZh: '不会！你的灵竹魄、竹林武馆 6 大永久秘技、12 项江湖功勋，以及《最后信标》的机甲装备、升星进度与配装预设都会自动保存在当前浏览器中，下次打开原样继续。',
-    qEn: 'Will my Dojo upgrades, mech gear, and progress be saved?',
-    aEn: 'Yes! Your Spirit Bamboo Souls, Bamboo Dojo skills, Martial Deeds, mech loadouts, and forged gear are automatically saved in your browser so you can pick up right where you left off.',
+    qZh: '我的装备、武馆秘技、云端角色和通关记录会丢失吗？',
+    aZh: '不会！《暗影纪元：遗忘圣域》采用本地 3 秒实时缓存 + 云端 60 秒自动对账与关闭页面保存提醒，注册账号后换电脑也能完整继承 4 个角色槽与 24 格共享仓库；《竹林无双》与《最后信标》的进度也自动持久化在浏览器中。',
+    qEn: 'Will my heroes, gear, Dojo skills, and records be saved?',
+    aEn: 'Never! Shadow Realm uses 3s local autosave + 60s cloud reconciliation with leave-page protection so your 4-character roster and 24-slot Shared Stash follow your account anywhere; Bamboo Guardians and Last Beacon auto-save locally every run.',
   },
   {
-    qZh: '《竹林无双》和《最后信标》的长期耐玩点是什么？',
-    aZh: '两款游戏都主打「越打越强」的爽快正反馈：《竹林无双》每局无论胜负都结算灵竹魄，可在竹林武馆永久升级 6 大秘技，解锁无双狂潮（+35%）与宗师修罗（+60%）高倍试炼；《最后信标》通关第 10 波后可继续深入「无尽余烬协议」与「今日星穹试炼」，狂刷四件套共鸣神装！',
-    qEn: 'What keeps both games fun across multiple runs?',
-    aEn: 'Both feature deep meta-progression: Bamboo Guardians awards Spirit Bamboo Souls every run for 6 permanent Dojo skills plus +35% and +60% Trial Modes, while Last Beacon unlocks Endless Embers Protocol, Daily Stellar Trials, mech evolutions, and 4-piece set hunting!',
+    qZh: '三款游戏的长期耐玩点分别是什么？',
+    aZh: '《暗影纪元》主打暗黑刷宝与开放世界长线养成（3 职业 27 节点技能树、无尽秘境冲层、采药钓鱼炼金、15 项成就与行会拍卖行）；《竹林无双》主打 5-10 分钟极速割草与竹林武馆永久变强；《最后信标》主打昼夜塔防策略、机甲形态进化与无尽余烬协议！',
+    qEn: 'What makes each of the three games replayable?',
+    aEn: 'Shadow Realm delivers deep open-world ARPG progression (3 classes, Endless Rifts, Herbalism/Fishing/Alchemy, 15 Achievements & Guilds); Bamboo Guardians offers punchy 5-10 min slashing with permanent Dojo growth; Last Beacon blends day/night tower defense with 3D mech evolution!',
   },
   {
     qZh: '第一次来，先玩哪一款更合适？',
-    aZh: '如果你想 5-10 分钟极速解压、享受 5 阶连斩与 8 秒无双狂热的爽快割草，强烈推荐先开一局《竹林无双》；如果你喜欢白天造塔夺宝、夜晚驾驶 3D 机甲召唤 44 米天基大炮的策略大作，直接进入《最后信标：地球余烬》！',
-    qEn: 'Which game should I play first?',
-    aEn: 'Pick Bamboo Guardians for fast 5-10 minute arcade slashing with 8s Fever Mode bursts. Pick Last Beacon: Ashes of Terra if you love day/night tower defense, raiding Star-Core Vaults, and firing 44m orbital beams from a 3D mech!',
+    aZh: '喜欢传奇/暗黑打怪爆暗金神装、探索开放世界和采药垂钓炼金，首推全新大作《暗影纪元：遗忘圣域》；想 5 分钟极速解压割草选《竹林无双》；喜欢白天造塔夺宝、夜晚开 3D 机甲放 44 米天基大炮选《最后信标：地球余烬》！',
+    qEn: 'Which game should I try first?',
+    aEn: 'Love Diablo-style open-world looting, bosses, and alchemy? Start with our newest release, Shadow Realm! Want 5-minute arcade horde slashing? Pick Bamboo Guardians. Prefer 3D mecha tower defense and orbital beams? Deploy into Last Beacon!',
   },
   {
-    qZh: '可以和朋友比拼成绩或分享流派吗？',
-    aZh: '当然可以！《竹林无双》战后结算页会完整列出你的波次、连斩、试炼倍率与江湖功勋，适合和朋友晒宗师修罗通关图；《最后信标》的「今日星穹试炼」每天提供固定挑战词缀，和好友同台比拼通关速度与无尽余烬最高波次超带感！',
-    qEn: 'Can I compete with friends or share my runs?',
-    aEn: 'Absolutely! Share your Grandmaster Asura clears and combo streaks from Bamboo Guardians’ summary screen, or race friends in Last Beacon’s Daily Stellar Trials and Endless Embers wave records!',
+    qZh: '可以和朋友联机互动或比拼成绩吗？',
+    aZh: '当然可以！《暗影纪元：遗忘圣域》内置全服战力排行榜、公开配装查看、世界聊天频道、跨服冰霜魔龙世界首领、装备拍卖行与圣域行会；《竹林无双》与《最后信标》也支持晒通关战报与每日试炼同台竞速！',
+    qEn: 'Can I play or compete with friends?',
+    aEn: 'Yes! Shadow Realm features server leaderboards with build inspection, world chat, shared World Boss raids, an Auction Market, and Guilds — while Bamboo Guardians and Last Beacon let you share run summaries and race Daily Trials!',
   },
 ];
 

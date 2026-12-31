@@ -7,12 +7,14 @@ const HOST_TO_SITE = {
   'game.pidanzz.com': '/sites/game',
 };
 
-const GAME_SUBPAGE_PREFIXES = ['/bamboo-guardians', '/last-beacon', '/guides'];
+const GAME_SUBPAGE_PREFIXES = ['/abyss-chronicle', '/bamboo-guardians', '/last-beacon', '/guides'];
 const BYPASS_PREFIXES = ['/_next/', '/sites/', '/favicon', '/icon', '/robots.txt', '/sitemap.xml'];
 const COMPRESSIBLE_RE = /^(text\/|application\/(?:javascript|json)|image\/svg\+xml)/i;
 
 const EARLY_HINTS_LINKS = {
-  '/': '</sites/game/panda-bg-card.webp>; rel=preload; as=image; fetchpriority=high, </sites/game/panda-shanlan-card.webp>; rel=preload; as=image; fetchpriority=high, </sites/game/beacon-shot-cinema-card.webp>; rel=preload; as=image; fetchpriority=high',
+  '/': '</sites/game/shadow-realm-cover-card.webp>; rel=preload; as=image; fetchpriority=high, </sites/game/panda-bg-card.webp>; rel=preload; as=image; fetchpriority=high, </sites/game/beacon-shot-cinema-card.webp>; rel=preload; as=image; fetchpriority=high',
+  '/abyss-chronicle': '</sites/game/shadow-realm-cover.webp>; rel=preload; as=image; fetchpriority=high',
+  '/abyss-chronicle/': '</sites/game/shadow-realm-cover.webp>; rel=preload; as=image; fetchpriority=high',
   '/bamboo-guardians': '</sites/game/panda-bg.webp>; rel=preload; as=image; fetchpriority=high, </sites/game/panda-shot-boss.webp>; rel=preload; as=image; fetchpriority=high',
   '/bamboo-guardians/': '</sites/game/panda-bg.webp>; rel=preload; as=image; fetchpriority=high, </sites/game/panda-shot-boss.webp>; rel=preload; as=image; fetchpriority=high',
   '/last-beacon': '</sites/game/beacon-shot-cinema.webp>; rel=preload; as=image; fetchpriority=high, </sites/game/beacon-shot-superlaser.webp>; rel=preload; as=image; fetchpriority=high',

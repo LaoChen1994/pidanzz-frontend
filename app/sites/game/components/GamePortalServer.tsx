@@ -8,24 +8,26 @@ import {
 } from './game-data';
 
 export const PORTAL_ZH_COPY = {
-  brandSub: '皮蛋游戏厅 · 免费高燃网页游戏',
-  navUpdates: '最新版本',
-  navTrailers: '实机宣传片',
-  navPanda: '竹林无双专题',
-  navBeacon: '最后信标专题',
-  navFaq: '常见问题',
+  brandSub: '皮蛋游戏厅 · 免费精品页游',
+  navUpdates: '更新',
+  navTrailers: '宣传片',
+  navShadow: '暗影纪元',
+  navPanda: '竹林无双',
+  navBeacon: '最后信标',
+  navFaq: 'FAQ',
   navLive: '免费免下载 · 点开直接玩',
   shareBtn: '分享给好友',
-  heroKicker: 'PIDANZZ GAME HALL // 免费高燃动作肉鸽合集',
+  heroKicker: 'PIDANZZ GAME HALL // 免费 3D 暗黑 ARPG · 动作肉鸽 · 机甲塔防',
   heroTitle1: '点开即开爽',
-  heroTitle2: '不用下载、没有弹窗的精品肉鸽游戏厅',
+  heroTitle2: '不用下载、没有弹窗的精品网页游戏厅',
   heroLead:
-    '想 5 分钟爽砍十波妖潮，还是想白天造塔、夜晚开着重甲机甲轰天基大炮？挑一款喜欢的类型，点一下 3 秒直达战场！',
-  filterAll: '🔥 全部热游 (2)',
-  filterAction: '⚔️ 国风割草肉鸽',
+    '想闯荡 3D 暗黑开放世界打怪爆暗金神装、采药钓鱼炼金，还是想 5 分钟爽砍十波妖潮、白天造塔夜晚开重甲机甲轰天基大炮？挑一款喜欢的，3 秒直达战场！',
+  filterAll: '🔥 全部热游 (3)',
+  filterArpg: '⚔️ 开放世界 ARPG',
+  filterAction: '🎋 国风割草肉鸽',
   filterMecha: '🤖 3D 机甲塔防',
   updatesKicker: "WHAT'S NEW // 最新版本重磅更新",
-  updatesTitle: '双作近期大更新 · 玩法全面升级',
+  updatesTitle: '三作重磅上新与大更新 · 玩法全面进化',
   updatesGuideCta: '看版本攻略',
   updatesDetailCta: '进专题页 →',
   guidesKicker: 'PRO STRATEGY ARCHIVE // 大神深度攻略站',
@@ -58,10 +60,13 @@ export const PORTAL_ZH_COPY = {
   faqKicker: 'PLAYER FAQ // 玩家常见问题',
   faqTitle: '开玩前想知道的，都在这里',
   ctaTitle: '准备好了吗？现在就挑一个世界开刷！',
-  ctaDesc: '不知道先玩哪款？想轻松解压选《竹林无双》，想造塔放天基大炮选《最后信标》。',
+  ctaDesc: '刷宝打 Boss 选《暗影纪元：遗忘圣域》，极速割草选《竹林无双》，造塔放天基大炮选《最后信标》。',
+  ctaPlayShadow: '立即开玩 · 暗影纪元',
   ctaPlayPanda: '立即开玩 · 竹林无双',
   ctaPlayBeacon: '立即开玩 · 最后信标',
   footerCopy: '皮蛋游戏厅 · game.pidanzz.com · 愿你每一局都爽到停不下来',
+  footerShadowPage: '暗影纪元专题',
+  footerShadowPlay: '直接玩暗影纪元',
   footerPandaPage: '竹林无双专题',
   footerPandaGuide: '竹林无双深度攻略',
   footerBeaconPage: '最后信标专题',
@@ -71,6 +76,7 @@ export const PORTAL_ZH_COPY = {
 } as const;
 
 const CARD_IMAGE_MAP: Readonly<Record<string, string>> = {
+  '/sites/game/shadow-realm-cover.webp': '/sites/game/shadow-realm-cover-card.webp',
   '/sites/game/panda-bg.webp': '/sites/game/panda-bg-card.webp',
   '/sites/game/panda-shanlan.webp': '/sites/game/panda-shanlan-card.webp',
   '/sites/game/beacon-shot-cinema.webp': '/sites/game/beacon-shot-cinema-card.webp',
@@ -106,9 +112,10 @@ export function GamePortalServer() {
 
           <nav className="nav-links" aria-label="主导航">
             <a href="#updates" data-i18n="navUpdates">{t.navUpdates}</a>
-            <a href="#trailers" data-i18n="navTrailers">{t.navTrailers}</a>
+            <a href={GAME_URLS.shadowPage} data-i18n="navShadow">{t.navShadow}</a>
             <a href={GAME_URLS.pandaPage} data-i18n="navPanda">{t.navPanda}</a>
             <a href={GAME_URLS.beaconPage} data-i18n="navBeacon">{t.navBeacon}</a>
+            <a href="#trailers" data-i18n="navTrailers">{t.navTrailers}</a>
             <a href="#faq" data-i18n="navFaq">{t.navFaq}</a>
           </nav>
 
@@ -167,6 +174,7 @@ export function GamePortalServer() {
             {(
               [
                 ['all', t.filterAll, 'dual', 'filterAll'],
+                ['open-world-arpg', t.filterArpg, 'shadow', 'filterArpg'],
                 ['action-roguelite', t.filterAction, 'panda', 'filterAction'],
                 ['mecha-td', t.filterMecha, 'beacon', 'filterMecha'],
               ] as const
@@ -190,12 +198,17 @@ export function GamePortalServer() {
             {GAME_CATALOG.map((game) => {
               const copy = game.zh;
               const isPanda = game.id === 'panda';
+              const isShadow = game.id === 'shadow';
               const coverSrc = CARD_IMAGE_MAP[game.coverImg] ?? game.coverImg;
               const cutoutSrc = game.cutoutImg ? (CARD_IMAGE_MAP[game.cutoutImg] ?? game.cutoutImg) : undefined;
+              const cardThemeClass = isShadow ? 'portal-shadow' : isPanda ? 'portal-panda' : 'portal-beacon';
+              const badgeThemeClass = isShadow ? 'badge-crimson' : isPanda ? 'badge-jade' : 'badge-solar';
+              const btnThemeClass = isShadow ? 'btn-crimson' : isPanda ? 'btn-jade' : 'btn-solar';
+              const subColor = isShadow ? '#fca5a5' : isPanda ? '#a7f3d0' : '#fde68a';
               return (
                 <article
                   key={game.id}
-                  className={`portal-card ${isPanda ? 'portal-panda' : 'portal-beacon'}`}
+                  className={`portal-card ${cardThemeClass}`}
                   data-game-card={game.id}
                   data-genre={game.genre}
                   data-realm-hover={game.id}
@@ -208,7 +221,7 @@ export function GamePortalServer() {
                       className={`card-bg${isPanda ? '' : ' card-bg-beacon'}`}
                       fetchPriority="high"
                       decoding="async"
-                      width={isPanda ? 680 : 680}
+                      width={680}
                       height={isPanda ? 383 : 425}
                       data-i18n-alt={`catalog.${game.id}.name`}
                     />
@@ -227,7 +240,7 @@ export function GamePortalServer() {
                     )}
                     <div className="card-top-badges">
                       <span
-                        className={`realm-badge ${isPanda ? 'badge-jade' : 'badge-solar'}`}
+                        className={`realm-badge ${badgeThemeClass}`}
                         data-i18n={`catalog.${game.id}.genreLabel`}
                       >
                         {copy.genreLabel}
@@ -240,7 +253,9 @@ export function GamePortalServer() {
 
                   <div className="card-body">
                     <div className="card-heading">
-                      {isPanda ? (
+                      {isShadow ? (
+                        <span className="card-seal card-seal-crimson" aria-hidden="true">暗</span>
+                      ) : isPanda ? (
                         <span className="card-seal" aria-hidden="true">竹</span>
                       ) : (
                         <span className="card-seal card-seal-solar" aria-hidden="true">
@@ -256,7 +271,7 @@ export function GamePortalServer() {
                           style={{
                             fontFamily: 'var(--font-ui)',
                             letterSpacing: '0.02em',
-                            color: isPanda ? '#a7f3d0' : '#fde68a',
+                            color: subColor,
                           }}
                           data-i18n={`catalog.${game.id}.sub`}
                         >
@@ -283,7 +298,7 @@ export function GamePortalServer() {
                     </ul>
 
                     <div className="card-actions">
-                      <a href={game.playUrl} className={`btn-launch ${isPanda ? 'btn-jade' : 'btn-solar'}`}>
+                      <a href={game.playUrl} className={`btn-launch ${btnThemeClass}`}>
                         <span data-i18n={`catalog.${game.id}.playCta`}>{copy.playCta}</span>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                       </a>
@@ -312,16 +327,21 @@ export function GamePortalServer() {
           <div className="updates-grid">
             {LATEST_UPDATES.map((update) => {
               const isPanda = update.game === 'panda';
+              const isShadow = update.game === 'shadow';
               const copy = update.zh;
+              const uCardCls = isShadow ? 'update-card-shadow' : isPanda ? 'update-card-panda' : 'update-card-beacon';
+              const uTagCls = isShadow ? 'update-tag-crimson' : isPanda ? 'update-tag-jade' : 'update-tag-solar';
+              const uBtnCls = isShadow ? 'btn-crimson' : isPanda ? 'btn-jade' : 'btn-solar';
+              const uOutlineCls = isShadow ? 'btn-crimson-outline' : isPanda ? 'btn-jade-outline' : 'btn-solar-outline';
               return (
                 <article
                   key={update.id}
-                  className={`update-card ${isPanda ? 'update-card-panda' : 'update-card-beacon'}`}
+                  className={`update-card ${uCardCls}`}
                   data-realm-hover={update.game}
                 >
                   <div className="update-card-head">
                     <span
-                      className={`update-tag ${isPanda ? 'update-tag-jade' : 'update-tag-solar'}`}
+                      className={`update-tag ${uTagCls}`}
                       data-i18n={`updates.${update.id}.tag`}
                     >
                       {copy.tag}
@@ -345,19 +365,21 @@ export function GamePortalServer() {
                   <div className="update-actions">
                     <a
                       href={update.playUrl}
-                      className={`btn-launch ${isPanda ? 'btn-jade' : 'btn-solar'}`}
+                      className={`btn-launch ${uBtnCls}`}
                     >
                       <span data-i18n={`updates.${update.id}.cta`}>{copy.cta}</span>
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M5 12h14M13 6l6 6-6 6" />
                       </svg>
                     </a>
-                    <a href={update.guideUrl} className="btn-ghost update-guide-btn" data-i18n="updatesGuideCta">
-                      {t.updatesGuideCta}
-                    </a>
+                    {update.guideUrl && (
+                      <a href={update.guideUrl} className="btn-ghost update-guide-btn" data-i18n="updatesGuideCta">
+                        {t.updatesGuideCta}
+                      </a>
+                    )}
                     <a
                       href={update.detailUrl}
-                      className={`btn-inline ${isPanda ? 'btn-jade-outline' : 'btn-solar-outline'}`}
+                      className={`btn-inline ${uOutlineCls}`}
                       data-i18n="updatesDetailCta"
                     >
                       {t.updatesDetailCta}
@@ -502,6 +524,9 @@ export function GamePortalServer() {
               <p data-i18n="ctaDesc">{t.ctaDesc}</p>
             </div>
             <div className="bento-cta-btns">
+              <a href={GAME_URLS.shadowPlay} className="btn-launch btn-crimson" data-i18n="ctaPlayShadow">
+                {t.ctaPlayShadow}
+              </a>
               <a href={GAME_URLS.pandaPlay} className="btn-launch btn-jade" data-i18n="ctaPlayPanda">
                 {t.ctaPlayPanda}
               </a>
@@ -529,6 +554,8 @@ export function GamePortalServer() {
             <span data-i18n="footerCopy">{t.footerCopy}</span>
           </div>
           <div className="footer-links">
+            <a href={GAME_URLS.shadowPage} data-i18n="footerShadowPage">{t.footerShadowPage}</a>
+            <a href={GAME_URLS.shadowPlay} data-i18n="footerShadowPlay">{t.footerShadowPlay}</a>
             <a href={GAME_URLS.pandaPage} data-i18n="footerPandaPage">{t.footerPandaPage}</a>
             <a href={GAME_URLS.pandaGuide} data-i18n="footerPandaGuide">{t.footerPandaGuide}</a>
             <a href={GAME_URLS.beaconPage} data-i18n="footerBeaconPage">{t.footerBeaconPage}</a>
