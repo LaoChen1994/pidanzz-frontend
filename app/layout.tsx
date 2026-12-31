@@ -4,11 +4,11 @@ import './globals.css';
 export const metadata: Metadata = {
   metadataBase: new URL('https://game.pidanzz.com'),
   title: {
-    default: '皮蛋游戏厅 · PIDANZZ PLAY — 免费免下载动作肉鸽 & 3D 机甲塔防网页游戏',
+    default: '皮蛋游戏厅 · PIDANZZ PLAY — 免费免下载 3D 暗黑 ARPG、动作肉鸽 & 机甲塔防网页游戏',
     template: '%s — 皮蛋游戏厅 PIDANZZ PLAY',
   },
   description:
-    '皮蛋游戏厅（game.pidanzz.com）专注零安装、无弹窗的精品免费网页游戏：畅玩国风动作肉鸽《竹林无双》与 3D 机甲塔防《最后信标：地球余烬》，含实机视频、新手教学与 2026 毕业攻略。',
+    '皮蛋游戏厅（game.pidanzz.com）专注零安装、无弹窗的精品免费网页游戏：畅玩 3D 写实暗黑 ARPG《暗影纪元：遗忘圣域》、国风动作肉鸽《竹林无双》与 3D 机甲塔防《最后信标：地球余烬》。',
   applicationName: '皮蛋游戏厅 · PIDANZZ PLAY',
   authors: [{ name: 'PIDANZZ STUDIO', url: 'https://game.pidanzz.com' }],
   creator: 'PIDANZZ STUDIO',

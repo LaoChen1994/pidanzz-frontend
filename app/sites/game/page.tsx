@@ -8,22 +8,24 @@ const SITE_URL = 'https://game.pidanzz.com';
 
 export const metadata: Metadata = {
   title: {
-    absolute: '皮蛋游戏厅 · 免费高燃动作肉鸽 & 3D 机甲塔防网页游戏 — game.pidanzz.com',
+    absolute: '皮蛋游戏厅 · 免费 3D 暗黑 ARPG《暗影纪元》、动作肉鸽 & 机甲塔防 — game.pidanzz.com',
   },
   description:
-    '免费免下载、无广告弹窗的精品网页游戏大厅！3 秒即开国风动作肉鸽《竹林无双》与 3D 机甲塔防《最后信标：地球余烬》，内置高清实机宣传片、萌新图文教学与 2026 毕业流派攻略。',
+    '免费免下载、无广告弹窗的精品网页游戏大厅！3 秒即开 3D 写实暗黑开放世界 ARPG《暗影纪元：遗忘圣域》、国风动作肉鸽《竹林无双》与 3D 机甲塔防《最后信标：地球余烬》。',
   keywords: [
+    '暗影纪元',
+    '遗忘圣域',
+    '免费网页暗黑ARPG',
+    '开放世界打怪爆装备',
     '免费网页肉鸽游戏',
     '免下载割草游戏',
     '国风动作肉鸽',
     '3D机甲塔防',
     '竹林无双',
     '最后信标',
-    '最后信标地球余烬',
-    '免费在线网页游戏',
     '皮蛋游戏厅',
+    'free 3D browser ARPG',
     'free browser roguelite games',
-    'free 3D browser tower defense',
   ],
   alternates: {
     canonical: `${SITE_URL}/`,
@@ -88,11 +90,37 @@ const portalJsonLd: Record<string, unknown> = {
       '@type': 'ItemList',
       '@id': `${SITE_URL}/#gamelist`,
       name: '皮蛋游戏厅精选免费网页游戏',
-      numberOfItems: 2,
+      numberOfItems: 3,
       itemListElement: [
         {
           '@type': 'ListItem',
           position: 1,
+          item: {
+            '@type': 'VideoGame',
+            name: '暗影纪元：遗忘圣域',
+            alternateName: 'Shadow Realm: Forgotten Sanctuary',
+            url: `${SITE_URL}${GAME_URLS.shadowPage}`,
+            image: `${SITE_URL}/sites/game/shadow-realm-cover.webp`,
+            description:
+              '免费免下载的 3D 写实暗黑奇幻开放世界 ARPG：狂战士、烈焰法师、暗影召唤师三大职业与 27 节点技能树，4 大无缝生态区、三大世界首领、采药垂钓炼金、15 项成就殿堂与云端多角色账号同步。',
+            genre: ['Action RPG', 'Open World ARPG', 'Dark Fantasy', '暗黑刷宝'],
+            gamePlatform: ['Web Browser', 'WebGL', 'Desktop Web'],
+            operatingSystem: 'Web Browser',
+            applicationCategory: 'Game',
+            playMode: 'MultiPlayer',
+            isAccessibleForFree: true,
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'USD',
+              availability: 'https://schema.org/InStock',
+              url: GAME_URLS.shadowPlay,
+            },
+          },
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
           item: {
             '@type': 'VideoGame',
             name: '竹林无双',
@@ -118,7 +146,7 @@ const portalJsonLd: Record<string, unknown> = {
         },
         {
           '@type': 'ListItem',
-          position: 2,
+          position: 3,
           item: {
             '@type': 'VideoGame',
             name: '最后信标：地球余烬',
